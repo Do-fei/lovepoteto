@@ -1,4 +1,5 @@
-import {readFileSync,writeFileSync} from 'node:fs';
+import {readFileSync,writeFileSync,statSync} from 'node:fs';
+import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {join,dirname} from 'node:path';
@@ -15,6 +16,39 @@ const locales = [
   {code:'ja',label:'日本語'}
 ];
 const japanese = JSON.parse(readFileSync(join(base,'japanese.json'),'utf8'));
+
+// Check the archive before writing any of the language versions.
+function validateArchive() {
+  const ids = new Set();
+  const covers = new Set();
+  function checkEntry(id, coverName, fields) {
+    assert(!ids.has(id) && !covers.has(coverName), 'Duplicate entry: '+id);
+    ids.add(id);
+    covers.add(coverName);
+    assert(fields.every(value => typeof value === 'string' && value.trim()), 'Missing translation: '+id);
+    assert(statSync(join(base,'docs','assets','covers',coverName+'.jpg')).size > 0, 'Empty cover: '+id);
+  }
+  for (const [slug,id,date,original,zh,en,,openZh,openEn,exampleZh,exampleEn,noteZh,noteEn,detail] of articles) {
+    const ja = japanese.articles[slug];
+    assert(/^\d+$/.test(id) && Number.isFinite(Date.parse(date)), 'Invalid article: '+slug);
+    checkEntry(id,slug,[original,zh,en,openZh,openEn,exampleZh,exampleEn,noteZh,noteEn,detail[0],detail[1],detail[2],detail[3],
+      ja.title,ja.opening,ja.example,ja.note,ja.detailTitle,ja.detail]);
+  }
+  for (const talk of talks) {
+    const ja = japanese.talks[talk.id];
+    assert(/^[A-Za-z0-9_-]{11}$/.test(talk.id) && Number.isFinite(Date.parse(talk.youtubePublishedAt)), 'Invalid video: '+talk.id);
+    checkEntry(talk.id,talk.id,[talk.title,talk.titleZh,talk.zh,talk.en,ja.title,ja.notes]);
+    let previous = -1;
+    assert(talk.chapters.length > 0, 'Missing chapters: '+talk.id);
+    for (const [seconds,zh,en] of talk.chapters) {
+      assert(Number.isInteger(seconds) && seconds > previous && seconds < talk.duration, 'Invalid timestamp: '+talk.id);
+      assert(zh.trim() && en.trim() && ja.chapters[seconds]?.trim(), 'Missing chapter label: '+talk.id);
+      previous = seconds;
+    }
+  }
+}
+validateArchive();
+articles.sort((a,b) => Date.parse(b[2])-Date.parse(a[2]));
 function file(slug,locale) {
   if (slug === 'index') {
     if (locale === 'en') return 'index.html';
@@ -104,10 +138,10 @@ ${alternates}<title>${esc(title)} · LovePoteto</title><link rel="stylesheet" hr
     page('film-'+talk.id,t(talk.titleZh,talk.title,japanese.talks[talk.id].title),`<article class="reading film-reading">
       ${link(room+'#y'+yearOf(talk),t('返回演讲放映室','Back to the screening room','講演シアターに戻る'))}
       <p class="film-event">${esc(talk.event)}</p><h1>${esc(t(talk.titleZh,talk.title,japanese.talks[talk.id].title))}</h1>
-      ${locale === 'en' ? '' : `<p class="original-title" lang="en">${esc(talk.title)}</p>`}
+${locale === 'en' ? '' : `<p class="original-title" lang="en">${esc(talk.title)}</p>`}
       <a class="film-poster" href="${watch}" aria-label="${esc(t('观看录像','Watch the recording','録画を見る')+' · '+talk.title)}">${cover(talk.id,true)}<span class="play" aria-hidden="true">▶</span></a>
       <h2>${t('演讲精读','Viewing notes','見どころと解説')}</h2><p>${esc(t(talk.zh,talk.en,japanese.talks[talk.id].notes))}</p>
-      ${talk.edition==='abridged' ? `<p class="edition">${t('下列时间戳对应 YouTube 剪辑版中 Lauren 参与的实作环节。主办方在 X 发布的全天回放使用另一条时间轴。','These timestamps locate the group build in the edited YouTube recording. The organizer’s full-day broadcast on X has a different timeline.','以下のタイムスタンプは、YouTube の編集版でローレンが共同制作に参加している場面を示します。主催者が X で公開している全編の録画とは再生位置が異なります。')}</p>` : ''}
+${talk.edition==='abridged' ? `<p class="edition">${t('下列时间戳对应 YouTube 剪辑版中 Lauren 参与的实作环节。主办方在 X 发布的全天回放使用另一条时间轴。','These timestamps locate the group build in the edited YouTube recording. The organizer’s full-day broadcast on X has a different timeline.','以下のタイムスタンプは、YouTube の編集版でローレンが共同制作に参加している場面を示します。主催者が X で公開している全編の録画とは再生位置が異なります。')}</p>` : ''}
       <h2>${t('关键时间戳','Moments to watch','注目の場面')}</h2><ol class="cue-list">${chapters}</ol>
       <div class="source">${link(watch,t(talk.reupload?'在 YouTube 观看转载':'在 YouTube 观看录像',talk.reupload?'Watch the YouTube reupload':'Watch on YouTube',talk.reupload?'YouTube で転載版を見る':'YouTube で録画を見る'))}${extra}${evidence}</div>
       </article>`);
@@ -118,7 +152,7 @@ ${alternates}<title>${esc(title)} · LovePoteto</title><link rel="stylesheet" hr
   page('index', t('首页','Home','ホーム'),`<section class="hero"><div class="halo"><div class="portrait" role="img" aria-label="${t('戴圆眼镜的卡通 Lauren，双手捧着露出金黄内芯的烤红薯','Cartoon Lauren in round glasses, holding a steaming golden sweet potato','丸眼鏡をかけたローレンのイラスト。両手には、割ると黄金色の中身がのぞく焼き芋。')}"></div><span aria-hidden="true" class="star s1">✧</span><span aria-hidden="true" class="star s2">✦</span><span aria-hidden="true" class="star s3">✧</span></div>
 <h1 lang="en">Love <i>poteto</i></h1><p>${tagline}</p>
 <div class="hero-links">${link('#articles',t('文章精读','Reading room','記事を読む'),'class="button"')}${link(room,t('演讲放映室','Screening room','講演シアター'),'class="button pale"')}</div></section>
-<section class="section">${heading('articles',sections[0][1],articles.length + t(' 篇选读',' readings',' 本の記事'))}<div class="cards">${cards}</div><p class="meta">${t('2026 年 11 月 21 日核对。收录 Lauren 在 X 文章栏公开列出的作品，发布日期按北京时间显示。','Checked against Lauren’s public Articles tab on 21 November 2026. Publication dates use Beijing time (UTC+8).','2026年11月21日、ローレンが X の「記事」タブで公開している作品を確認しました。公開日は北京時間（UTC+8）で表記しています。')} ${link('https://x.com/poteto/articles',t('查看 X 文章目录','View the X Articles index','X の記事一覧へ'))}</p></section>
+<section class="section">${heading('articles',sections[0][1],articles.length + t(' 篇选读',' readings',' 本の記事'))}<div class="cards">${cards}</div><p class="meta">${t('收录 Lauren 在 X 发表的原创长文，发布日期按北京时间显示。','These essays come from Lauren’s Articles on X. Dates are shown in Beijing time (UTC+8).','ローレンが X で公開した記事を収録しています。公開日は北京時間（UTC+8）で表記しています。')} ${link('https://x.com/poteto/articles',t('查看 X 文章目录','View the X Articles index','X の記事一覧へ'))}</p></section>
 <section class="section">${heading('talks',sections[1][1],talks.length + t(' 场录像',' recordings',' 本の映像'))}<div class="cards">${recentFilms}</div><p>${link(room,t('浏览全部 '+talks.length+' 场录像','Browse all '+talks.length+' recordings','全 '+talks.length+' 本の映像を見る'),'class="button pale"')}</p></section>
 <section class="section">${heading('life',sections[2][1],t('根据互联网公开信息整理','Compiled from publicly available online sources','インターネット上の公開情報をもとに作成'))}<div class="timeline">${milestones}</div></section>`);
   for (const [idx,a] of articles.entries()) {

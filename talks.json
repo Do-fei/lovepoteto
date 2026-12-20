@@ -1,5 +1,83 @@
 [
   {
+    "id": "oUxt3qG3QvE",
+    "event": "2026 · Syntax #1064",
+    "title": "Poteto's secret to quality AI Code",
+    "zh": "Scott Tolinski 和 CJ Reynolds 问 Lauren，怎样让下一次打开代码库的 Agent 少犯同样的错。她把代码库看作一种记忆：一段曾经正确的注释，或者随手生成的 Markdown，都可能在几周后继续影响决策。听到目录与文件命名的例子时，可以倒回去对照她谈 TLA+ 和 Lean 的段落。名字能帮 Agent 找到该改哪里；一个可以运行的检查，才让团队知道这次修改是否守住了约束。",
+    "en": "Scott Tolinski and CJ Reynolds ask Tan how an agent can avoid repeating yesterday’s mistake. She treats the repository itself as memory. A comment that was once accurate, or a Markdown file an agent left behind, can steer a later session long after its assumptions have expired. Listen to the discussion of TLA+ and Lean alongside the example about naming files. A name helps the next agent find the right place to work. An executable check gives the team evidence that the change respects a rule.",
+    "chapters": [
+      [
+        222,
+        "代码库怎样成为 Agent 的记忆",
+        "How the repository becomes an agent’s memory"
+      ],
+      [
+        412,
+        "Agent 自行生成的 Markdown 该怎么处理",
+        "Handling Markdown an agent creates unprompted"
+      ],
+      [
+        629,
+        "用 TLA+ 和 Lean 检验约束",
+        "Checking constraints with TLA+ and Lean"
+      ],
+      [
+        739,
+        "把上下文写进目录结构和文件名",
+        "Giving context through directories and file names"
+      ],
+      [
+        1527,
+        "如果 token 预算有限，哪些做法会变",
+        "What changes under a limited token budget"
+      ]
+    ],
+    "source": "https://syntax.fm/show/1064/stop-writing-markdown-for-your-ai",
+    "evidence": "Syntax episode 1064 is titled Stop writing markdown for your AI and identifies this YouTube recording in its structured data. The original episode date is 2026-12-16T06:00:00Z. The Syntax channel's watch-page metadata gives 1,726 seconds and 2026-12-16T04:00:17-08:00. The five selected times agree in the episode notes and YouTube description at https://www.youtube.com/watch?v=oUxt3qG3QvE.",
+    "duration": 1726,
+    "titleZh": "poteto 如何让 AI 写出高质量代码",
+    "youtubePublishedAt": "2026-12-16T04:00:17-08:00"
+  },
+  {
+    "id": "7_kbBlaCQ9k",
+    "event": "2026 · Matt Palmer",
+    "title": "Software factories, the future of engineering, and mindset with Lauren Tan",
+    "titleZh": "和 Lauren Tan 谈软件工厂、工程的未来与开发者心态",
+    "zh": "给开发流程加一个自动触发器并不难。Lauren 和 Matt Palmer 追问的是，流程反复运行时，谁能发现同一种错误也在反复出现？两人从随机生成的界面操作谈到 poteto 金字塔第二版：哪些要求能直接写成检查，哪些仍要花费上下文让模型理解？再听他们聊品味，就能把相似的问题带回自己身上：看出作品的不足之后，下一次实践会改变什么？",
+    "en": "An automatic trigger can run a development loop more often. What tells the team that the loop is repeating a mistake? Lauren Tan and Matt Palmer explore that question through generated UI interactions and the revised poteto pyramid. Listen for the distinction between a requirement a program can check and one an agent must repeatedly read and interpret. Later, a conversation about taste gives that question a personal dimension. Recognizing a weakness in your own work gives you something specific to practice.",
+    "chapters": [
+      [
+        1133,
+        "先判断一个开发循环是否值得自动化",
+        "Deciding whether a development loop is ready to automate"
+      ],
+      [
+        1944,
+        "用随机交互与性质测试检验界面",
+        "Checking UI behavior across generated interactions"
+      ],
+      [
+        2365,
+        "poteto 金字塔第二版与反复读取技能的成本",
+        "The revised poteto pyramid and the cost of rereading skills"
+      ],
+      [
+        3518,
+        "品味与手艺之间的距离",
+        "When your taste runs ahead of what you can make"
+      ],
+      [
+        5096,
+        "为什么团队把 Agent 都放在云端运行",
+        "Why the team runs its agents in the cloud"
+      ]
+    ],
+    "source": "https://www.youtube.com/watch?v=7_kbBlaCQ9k",
+    "evidence": "The host’s YouTube description and chapter markers agree on these five start times. Watch-page metadata identifies Matt Palmer and gives the upload and publication time as 2026-12-10T20:44:19-08:00 (December 11 UTC).",
+    "duration": 5561,
+    "youtubePublishedAt": "2026-12-10T20:44:19-08:00"
+  },
+  {
     "id": "O_zcc6Xl12g",
     "event": "2026 · AI Engineer CODE",
     "title": "All Code Is Slop (Except Mine)",
