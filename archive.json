@@ -331,6 +331,72 @@
       "post"
     ],
     [
+      "x-2116576229319233596",
+      "2116576229319233596",
+      "2026-11-01",
+      "“here’s a short grok bot guide on how i…”",
+      "Lauren的机器人团队管理原则",
+      "Lauren's bot team management principles",
+      null,
+      "Lauren分享了构建高效机器人团队的实际步骤，强调质量优于数量，并自动化重复性任务。",
+      "Lauren shares practical steps for building efficient bot teams, emphasizing quality over quantity and automation of repetitive tasks.",
+      "如果用户要求机器人根据任务说明创建技能，机器人可以持续稳定地执行，但这一结果取决于指令的准确性及实现方式。",
+      "If a user asks their bot to create skills from task instructions, the bot may perform consistently over time, but this outcome depends on accurate instruction and implementation.",
+      "本篇由 AI 辅助整理。在团队中，哪个工作流程步骤目前需要手动复制粘贴，可以通过机器人自动化？",
+      "AI-assisted reading. In your team, which workflow step currently requires manual copying or pasting that could be automated by a bot?",
+      [
+        "技能创建流程",
+        "Skill creation process",
+        "你们目前如何定义并分配具体任务，以便机器人能够自主生成正确的技能？",
+        "How do you currently define and assign specific tasks so a bot can autonomously generate the right skill?"
+      ],
+      "post"
+    ],
+    [
+      "x-2116191971714953262",
+      "2116191971714953262",
+      "2026-10-30",
+      "“we will need to rebuild and rewrite much of…”",
+      "软件在持续代码流中的演进",
+      "Software Evolution in a Continuous Code Stream",
+      null,
+      "Lauren认为，软件应从渐进式更新转向一种动态流动的模型，类似于河流，由AI驱动的智能体贡献推动。",
+      "Lauren argues that software must shift from incremental updates to a dynamic, flowing model akin to a river, driven by AI-powered agent contributions.",
+      "如果一位缺乏上下文的工程师编写代码且没有明确指导，系统仍应允许其成功融入现有架构。",
+      "If an engineer with minimal context writes code without clear guidance, the system should still allow it to integrate successfully into the existing architecture.",
+      "本篇由 AI 辅助整理。团队目前使用哪些具体的约束条件或设计模式来管理不可信智能体的输入？",
+      "AI-assisted reading. What specific constraints or design patterns does your team currently use to manage untrusted agent inputs?",
+      [
+        "智能体集成约束",
+        "Agent Integration Constraints",
+        "如何确保新加入的智能体有意义地参与，同时不破坏已建立的安全边界？",
+        "How do you ensure new agents contribute meaningfully without breaking established guardrails?"
+      ],
+      "post"
+    ],
+    [
+      "x-2115880102601101414",
+      "2115880102601101414",
+      "2026-10-30",
+      "“the /statechart skill in pstack v0.15.36 is now stable…”",
+      "状态图技能在PStack v0.15.36中已稳定，并支持形式化验证以检测状态机中的错误",
+      "Statechart Skill Now Stable in PStack v0.15.36",
+      null,
+      "Lauren宣布，PStack v0.15.36版本中的状态图功能现已稳定，并可与形式化验证结合，用于发现状态机中的bug。",
+      "Lauren announced the statechart skill in PStack v0.15.36 is stable and works with formal verification to detect bugs in state machines.",
+      "如果在PStack v0.15.36中使用/statechart技能，则会解析模型、将其转换为中间表示（IR），并输出MMD语法——该特性目前已稳定，但无法保证完全无误或对所有场景都具备可靠性。",
+      "If the /statechart skill in pstack v0.15.36 is used, it parses models, lowers them to an IR, and outputs MMD syntax — a feature currently stable but not guaranteed to be fully bug-free or universally reliable.",
+      "本篇由 AI 辅助整理。团队当前的工作流中是否有偏好的系统图表视觉风格？",
+      "AI-assisted reading. Does your team have a preferred visual style for system diagrams in current workflows?",
+      [
+        "可视化风格",
+        "Visualization Style",
+        "团队是否可以使用如pele.run这样的工具自定义状态图的输出样式？",
+        "Can your team customize the output style of the statechart using tools like pele.run?"
+      ],
+      "post"
+    ],
+    [
       "craft",
       "2103571281014861957",
       "2026-09-26",
