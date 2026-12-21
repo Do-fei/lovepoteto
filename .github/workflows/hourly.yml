@@ -1,7 +1,10 @@
 name: Hourly archive check
 on:
-  schedule:
-    - cron: '7 * * * *'
+  workflow_call:
+    inputs:
+      collect_only:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       collect_only:

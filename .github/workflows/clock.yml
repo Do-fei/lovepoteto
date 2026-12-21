@@ -1,0 +1,49 @@
+name: Archive clock
+on:
+  schedule:
+    - cron: '13,33,53 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: lovepoteto-clock
+  cancel-in-progress: false
+jobs:
+  due:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.check.outputs.run }}
+    steps:
+      - name: Check this UTC hour for a successful scheduled scan
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          hour=$(date -u +%Y-%m-%dT%H:00:00Z)
+          echo "Trigger $GITHUB_EVENT_NAME at $(date -u), checking from $hour" | tee -a "$GITHUB_STEP_SUMMARY"
+          api="repos/$GITHUB_REPOSITORY/actions"
+          previous=$(gh api --method GET "$api/workflows/clock.yml/runs" \
+            -f event=schedule -f branch=main -f status=success -f "created=>=$hour" \
+            --jq '.workflow_runs[].id')
+          for id in $previous; do
+            scanned=$(gh api "$api/runs/$id/jobs" --jq '[.jobs[] | select((.name | endswith("/ scan")) and .conclusion == "success")] | length')
+            if [[ "$scanned" -gt 0 ]]; then
+              echo "Already scanned in [$id]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$id)" | tee -a "$GITHUB_STEP_SUMMARY"
+              echo 'run=no' >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "No successful scheduled scan in this hour" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo 'run=yes' >> "$GITHUB_OUTPUT"
+  archive:
+    needs: due
+    if: github.ref == 'refs/heads/main' && needs.due.outputs.run == 'yes'
+    permissions:
+      contents: write
+      actions: write
+    uses: ./.github/workflows/hourly.yml
+    with:
+      collect_only: ${{ github.event_name != 'schedule' }}
