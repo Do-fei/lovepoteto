@@ -47,25 +47,6 @@ def posted(pid):
     return datetime.fromtimestamp(((int(pid) >> 22) + 1288834974657) / 1000, CST)
 
 
-def index(path):
-    found = set()
-    for host in MIRRORS:
-        try:
-            page = fetch('https://' + host + '/poteto' + path)
-            ids = set(re.findall(r'/poteto/(?:status|article)/(\d{19})\b', page, re.I))
-            require(ids, 'empty index')
-            if path:
-                require('2123159537016533493' in ids or len(ids) >= 5, 'incomplete article index')
-            else:
-                require(max(map(posted, ids)) >= SINCE, 'stale index')
-            print('X', path or 'timeline', host, len(ids), 'links, latest', posted(max(ids)).isoformat())
-            found.update(ids)
-        except Exception as e:
-            print('Index unavailable:', host, path, type(e).__name__)
-    require(found, 'no usable X index')
-    return found
-
-
 def parse_post(pid, tweet):
     author = tweet['author']
     require(str(tweet['id']) == pid and str(author['id']) == '2832427459'
