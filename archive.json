@@ -397,6 +397,28 @@
       "post"
     ],
     [
+      "x-2115205951649423585",
+      "2115205951649423585",
+      "2026-10-28",
+      "“i've gotten a lot of questions about how i…”",
+      "Lauren分享她用于X账号管理的Grok机器人助手tibot",
+      "Lauren shares her Grok bot assistant tibot for X account management",
+      null,
+      "Lauren描述使用名为tibot的机器人来监控与自己或关键词相关的提及和帖子，过滤垃圾信息并翻译非英文内容。",
+      "Lauren describes using a bot named tibot to monitor mentions and posts related to herself or keywords on X, filtering spam and translating non-English content.",
+      "Tibot会发现所有提到她或任何标记关键词的帖子，无论是否明确标注标签。",
+      "Tibot finds every post mentioning her or any tagged keyword, regardless of whether it's explicitly tagged.",
+      "本篇由 AI 辅助整理。在你们团队的背景下，基于行为模式阻止喷子是否比使用静态滥用规则更有效？",
+      "AI-assisted reading. Would blocking trolls based on behavior patterns work better than static abuse rules in your team’s context?",
+      [
+        "tibot每日摘要由什么触发？",
+        "What triggers tibot's daily digest?",
+        "该机器人在每日摘要中是否会包含未加标签但提及关键词的用户帖子？",
+        "Does the bot include posts from users who mention keywords without tagging them in its daily summary?"
+      ],
+      "post"
+    ],
+    [
       "craft",
       "2103571281014861957",
       "2026-09-26",
