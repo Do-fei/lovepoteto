@@ -78,6 +78,45 @@
     "youtubePublishedAt": "2026-12-10T20:44:19-08:00"
   },
   {
+    "id": "wyM8cSv85hk",
+    "event": "2026 · Latent Space · AI Engineer CODE",
+    "title": "Why AI Agents Are Turning Into Bots — Lauren Tan & Matt Palmer",
+    "titleZh": "为什么 AI Agent 正在变成团队里的机器人",
+    "zh": "不妨把 17 分 24 秒和 26 分 58 秒连起来听。Lauren 喜欢的一个技能只有一句话，让 Agent 动手前先用自己的话复述任务。Matt 指出，听到这次复述，有时连提需求的人都会重新想清楚自己要什么。可怎么知道这句提示值得留下？Lauren 接着讲到盲评。把使用和不使用这项技能的结果放在一起，隐去各自的做法，再请不同系列的模型按同一套标准评判。你也可以拿最近一次返工试试，先写下当时被误解的那条要求，看哪份结果真正满足了它。",
+    "en": "Pair the conversation at 17:24 with the one at 26:58. One of Tan’s favorite skills asks the agent to put the task in its own words before starting. Palmer points out that hearing it back can clarify what the person asking actually wants. How would you decide whether to keep that one sentence? Tan’s discussion of blind evaluation suggests an experiment. Take a request that recently led to rework. Write down the requirement that got lost, run the task with and without the skill, then hide the labels. Do judges from different model families agree on which result met that requirement?",
+    "chapters": [
+      [
+        839,
+        "机器人参加会议之后能做什么",
+        "How a bot follows up after a meeting"
+      ],
+      [
+        929,
+        "一个月 11,000 个 PR 里有哪些改动",
+        "What went into 11,000 pull requests in a month"
+      ],
+      [
+        1044,
+        "动手之前，先让 Agent 复述需求",
+        "Asking an agent to explain the task back to you"
+      ],
+      [
+        1618,
+        "用盲评判断技能是否有效",
+        "Testing a skill with blind comparisons"
+      ],
+      [
+        2067,
+        "两个机器人如何协作提交一个 PR",
+        "How two bots share a pull request"
+      ]
+    ],
+    "source": "https://www.youtube.com/watch?v=wyM8cSv85hk",
+    "evidence": "The Latent Space video index at https://latent.space/youtube/ lists this recording at 2026-12-04T04:28:32Z (Dec 3 Pacific). The original player shows 1:02:38. All five times are chapter starts from the host’s YouTube description. Speaker remarks cross-checked against timed excerpts at https://poteto.fyi/en/interviews/#interview-wyM8cSv85hk.",
+    "duration": 3758,
+    "youtubePublishedAt": "2026-12-03T20:28:32-08:00"
+  },
+  {
     "id": "O_zcc6Xl12g",
     "event": "2026 · AI Engineer CODE",
     "title": "All Code Is Slop (Except Mine)",
