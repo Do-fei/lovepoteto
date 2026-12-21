@@ -19,6 +19,7 @@ jobs:
     steps:
       - name: Check elapsed time and trigger the hourly gate
         env:
+          GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
@@ -26,7 +27,7 @@ jobs:
           created=$(gh api "$api/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
           age=$(( $(date +%s) - $(date -d "$created" +%s) ))
           echo "Timer elapsed ${age}s" | tee -a "$GITHUB_STEP_SUMMARY"
-          if (( age < 150 )); then
+          if (( age < 28*60 )); then
             echo "::error::Missing environment delay. No work dispatched."
             exit 1
           fi
@@ -35,10 +36,7 @@ jobs:
             echo "Paused after 60 days without a push" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
+          # A single successor is allowed only after the minimum delay.
+          # Keep the next wake-up even if this hour's dispatch fails.
+          gh workflow run timer.yml --ref main
           gh workflow run clock.yml --ref main
-          # Never let a removed or shortened protection rule cause rapid dispatches.
-          if (( age >= 55*60 )); then
-            gh workflow run timer.yml --ref main
-          else
-            echo "Short timer test only. No successor started." | tee -a "$GITHUB_STEP_SUMMARY"
-          fi
