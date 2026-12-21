@@ -91,9 +91,38 @@ def search(query):
     return hits
 
 
+def channel_leads(page):
+    """Title matches are leads only, never sufficient to publish a video."""
+    hits = {}
+    seen = 0
+    for match in re.finditer(r'"(lockupViewModel|videoRenderer)":\s*',page):
+        row=json.JSONDecoder().raw_decode(page, match.end())[0]
+        if match[1]=='lockupViewModel':
+            vid=row.get('contentId','')
+            title=row.get('metadata',{}).get('lockupMetadataViewModel',{}).get('title',{}).get('content','')
+        else:
+            vid=row.get('videoId','')
+            title=''.join(part.get('text','') for part in row.get('title',{}).get('runs',[]))
+        if re.fullmatch(VIDEO_ID,vid) and title:
+            seen+=1
+            if NAME.search(title):
+                hits[vid]=None
+    require(seen,'empty YouTube channel page')
+    return hits
+
+
 def feed(channel):
+    require(channel in CHANNELS,'unknown channel')
+    try:
+        return rss_feed(channel)
+    except (ValueError,ET.ParseError,subprocess.TimeoutExpired,TypeError):
+        print('RSS unavailable, checking public videos for',CHANNELS[channel])
+        return channel_leads(fetch(YOUTUBE+'channel/'+channel+'/videos'))
+
+
+def rss_feed(channel):
     root = ET.fromstring(fetch(YOUTUBE+'feeds/videos.xml?channel_id='+channel))
-    require(root.tag.endswith('feed'), 'unavailable feed')
+    require(root.tag.endswith('feed') and root.findall('{*}entry'), 'unavailable feed')
     records={}
     for entry in root.findall('{*}entry'):
         vid=entry.findtext('{*}videoId') or ''

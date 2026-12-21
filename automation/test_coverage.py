@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import check
-from sources import NOW
+from sources import NOW, CHANNELS, feed
 from x_index import Page, walk, inspect, discover_x
 
 
@@ -98,6 +98,14 @@ class CoverageTest(unittest.TestCase):
         checked[pid(2)]=0
         check.discover(queue,checked)
         self.assertEqual(load.call_count,5)
+
+    @patch('sources.fetch')
+    def test_channel_page_after_feed_failure(self,fetch):
+        title={'title':{'content':'Lauren Tan on tests'}}
+        row={'contentId':'abcdefghijk','metadata':{'lockupMetadataViewModel':title}}
+        fetch.side_effect=[ValueError('RSS unavailable'),json.dumps({'lockupViewModel':row})]
+        self.assertEqual(feed(next(iter(CHANNELS))),{'abcdefghijk':None})
+        self.assertTrue(fetch.call_args.args[0].endswith('/videos'))
 
     def test_checkpoint_survives_failed_publication(self):
         with tempfile.TemporaryDirectory() as folder:
