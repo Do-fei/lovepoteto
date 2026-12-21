@@ -55,15 +55,17 @@ def discover(held):
     articles=json.loads(Path('archive.json').read_text())['articles']
     talks=json.loads(Path('talks.json').read_text())
     known={a[1] for a in articles}|{t['id'] for t in talks}
+    # Exact IDs resolved by manual review may still be in the last Actions cache.
+    reviewed=set(json.loads(Path(__file__).with_name('reviewed.json').read_text()))
     xids=collect(index,['','/articles'])
     records={}
     vids=collect(feed,CHANNELS,records) | collect(search,['"Lauren Tan" poteto','"poteto" "Grok"'])
     candidates={pid for pid in xids if SINCE<=posted(pid)<=NOW}
     candidates.update(v for v in vids if v and re.fullmatch(VIDEO_ID,v))
     for pid in list(held):
-        if pid in known or held[pid][0]<SINCE.timestamp():
+        if pid in known or pid in reviewed or held[pid][0]<SINCE.timestamp():
             del held[pid]
-    ids=(candidates|set(held))-known
+    ids=(candidates|set(held))-known-reviewed
     ready={k for k in ids if k not in held or held[k][1]<=epoch}
     log(f'{len(known)} already archived · {len(ready)} to inspect · {len(ids-ready)} deferred')
     def load(pid):

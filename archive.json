@@ -67,6 +67,73 @@
       "post"
     ],
     [
+      "factory-checks",
+      "2130046873268334977",
+      "2026-12-08",
+      "“here's the last thing i'll say about \"software factory\"…”",
+      "不用“软件工厂”这个词，还能说清你在建什么吗？",
+      "What would you build if you retired the term “software factory”?",
+      null,
+      "Lauren 想让一个自己也曾觉得有用的词退场。试着描述一次有问题的改动从提交走到上线的过程。哪一步有工具能拦住它？哪一步只能等人发现？说到这里，团队才有了具体的改进对象。",
+      "Lauren wants to retire a phrase she once found useful. Try describing what happens to a bad change on its way to production. Suddenly you have to name the tools that catch it, and the gaps between them.",
+      "清单里有两项看似离得很远。删掉废弃接口，Agent 就少了一个可以照抄的坏样本。做变异测试，则是故意改坏代码，看测试能不能报错。一个改变了 Agent 能看见的示范，一个检验团队发现错误的能力。",
+      "Consider two entries in her list. Removing a dead API takes away a misleading example an agent might copy. A mutation test deliberately breaks the code to see whether the tests notice. One changes what the agent sees, the other checks what the team can detect.",
+      "挑一句你每次审查代码都会说的话。下次再遇到同一个问题，能不能让代码库先给出答案？",
+      "Pick one request you make in every review. Where could the repository answer it before the next reviewer has to ask?",
+      [
+        "哪些判断还要留给 Agent？",
+        "Which decisions still need judgment?",
+        "她把方法分为七组，从代码结构出发，经过静态分析、测试、形式化方法、运行时检查和反馈循环，最后才谈 Agent 的判断。留在提示词里的规则也要接受检验。加上它，任务真的完成得更好吗？",
+        "Her seven groups run from code structure to agent judgment. In between are static checks, tests, formal methods, runtime checks and the feedback loop. A rule left in a prompt faces a different test. Does the agent actually do better with it?"
+      ],
+      "post"
+    ],
+    [
+      "shared-room",
+      "2130034239722971458",
+      "2026-12-08",
+      "“multiplayer agents are one of the best features…”",
+      "28 个人在同一个对话里，究竟共享了什么？",
+      "What can 28 people share in one chat?",
+      null,
+      "上一次写 Cursor 重构，Lauren 讲的是原型如何长成产品。这一次她把视线转向对话。团队和 Agent 在同一个地方工作，同事就能看到刚才做完了什么，接下来又有哪件事可以接手。",
+      "In her earlier account of rewriting Cursor, Lauren followed the prototype. Here she follows the conversation. When the team works in the same place as its agents, a colleague can see what just finished and decide what to pick up next.",
+      "她提到 28 个人、一个对话、69 天，也提到多个指标提速 3 到 10 倍。后一个数字描述的是重写后产品的表现。拿它来估算工程师写代码快了几倍，就换了衡量对象。",
+      "She describes 28 people in one chat over 69 days and reports threefold to tenfold speedups across several product metrics. Those figures describe the rewritten product. They do not tell us how much faster the engineers worked.",
+      "假设你中途加入这个项目。只看共享记录，能找出团队还有哪件事没拿定主意吗？",
+      "Open a shared project halfway through. Could you tell what is still undecided without asking someone to reconstruct yesterday’s meeting?",
+      [
+        "怎样借用同事的专长",
+        "Borrowing a colleague’s expertise",
+        "帖子后半段有个更日常的例子。数据专家做好一个 Bot，别人在处理自己的问题时，可以让手边的 Agent 去找它补充背景。值得追问的是，专家做判断时依赖的那些前提，有多少也跟着传了过来？",
+        "Her quieter example is a bot built by a data specialist. A teammate can ask it for context while working on another problem. A useful question for the team is which parts of that context survive the handoff."
+      ],
+      "post"
+    ],
+    [
+      "rules-in-code",
+      "2128593148456898836",
+      "2026-12-04",
+      "“increasingly feel like most if not all of the unstructured text…”",
+      "哪几行说明值得占用 Agent 的上下文？",
+      "Which instructions earn space in an agent’s context?",
+      null,
+      "Lauren 怀疑，仓库里有些写给 Agent 看的文字会让它表现更差。她在跟帖里给出了验证办法。先逐条检查文档里的要求，看哪些已经有了更可靠的落脚点。",
+      "Lauren suspects that some of the prose in a repository makes agents perform worse. Her follow-up proposes a way to test that suspicion. Start by asking which parts of a document already have a more reliable home.",
+      "比如项目规定两个模块之间不能互相导入，可以先让静态检查拦住违规改动，再删掉重复提醒。至于一条报错怎样才算说得明白，可能还得留几句解释。这样筛过一轮，才知道实验要比较哪些文字。",
+      "An import restriction can live in a lint rule. Install the check before deleting the reminder. A judgment about what makes a useful error message might still need words. That distinction determines which instructions enter the experiment.",
+      "别忘了翻一下执行记录。如果 Agent 从没打开过被测试的文件，这一轮究竟测到了什么？",
+      "Check the work log too. If the agent never opened the file being tested, what did that run actually measure?",
+      [
+        "同一道题，给三份不同的说明",
+        "An experiment with three versions",
+        "她建议比较完整说明、仅保留领域知识、只留最少指令三种条件。每组从干净的代码副本独立跑三次，事先定好取舍标准，评分时遮住分支名等线索。原帖给的是实验设计，结果要在自己的仓库里测。",
+        "Her proposal compares full instructions, domain guidance alone and a minimal set. Run each condition three times on clean copies of the same task. Set the scoring rule in advance and hide the branch names when grading the results."
+      ],
+      "post",
+      "2128595523787431957"
+    ],
+    [
       "cursor-rewrite",
       "2127474814063645003",
       "2026-12-01",
@@ -108,6 +175,50 @@
         "原文把预约讲得更细：邮件里的时间可能和预约系统冲突，有些服务需要预留间隔，资料不全的请求还要在补齐之后接着处理。负责人得说清哪个记录可信、什么时候应找人。只有这些判断能落到具体例子上，定时或按邮件触发的自动执行才有意义。",
         "The booking example includes conflicting times in email and the reservation system, services that need a buffer, and requests that must resume when details arrive. A human can teach those judgments with examples. A schedule or email trigger becomes useful once the bot knows which record to trust and when to ask for help."
       ]
+    ],
+    [
+      "bot-briefing",
+      "2122774297840398639",
+      "2026-11-18",
+      "“grok @bot is both a great teammate and also a personal assistant…”",
+      "先让 Bot 把工作讲回来",
+      "Before the bot starts, ask it to explain the job",
+      null,
+      "Lauren 建议把第一次交代工作当作带新同事入职。这里最值得留意的是交代完毕、还没动手的那一刻。此时发现理解偏差，只要再说一句就能纠正。",
+      "Lauren suggests talking a bot through a workflow as if a new colleague had just joined. The most useful moment comes at the end of the briefing, while a misunderstanding is still cheap to fix.",
+      "她建议花十分钟口述工作流程，讲清平时怎么做、用什么工具，最后让 Bot 用自己的话复述一遍。听到它打算怎么做，你才有机会发现自己省掉了哪一步。",
+      "She proposes a ten-minute voice note. Describe the work, name the tools you use and finish by asking the bot to explain the process in its own words. Its version gives you something concrete to correct.",
+      "下一位接手的同事要看到什么才方便继续工作？试着也把这句话交代给 Bot。",
+      "What does the next person in your workflow need to see before they can take over? Include that in the briefing.",
+      [
+        "任务应该停在哪里？",
+        "The handoff before the handoff",
+        "假设你请 Bot 准备客户周报。它复述时说最后会发给客户，你马上就能发现双方对“准备”的理解有多大差别。先约定好做到哪一步停下，再把这套流程保存为可复用的技能。",
+        "Imagine asking for a weekly customer report. If the bot’s recap ends with sending it to customers, you have caught a consequential ambiguity in the word “prepare”. Correct the stopping point before saving the routine as a reusable skill."
+      ],
+      "post"
+    ],
+    [
+      "quick-fixes",
+      "2121646643124809848",
+      "2026-11-15",
+      "“quick fixes considered harmful…”",
+      "临时补丁被下一位 Agent 当成范例之后",
+      "The second life of a quick fix",
+      null,
+      "第一次写下绕路代码的人记得当时有多赶。下一位搜到这段代码的 Agent，眼里可能只有一个能跑的例子。Lauren 提醒我们，每次要求尽快修好时，也在给将来的改动留下示范。",
+      "The first time a workaround appears, the author remembers the deadline. The next agent searching for a pattern may see only a working example. Lauren asks what we teach it when we insist on the quickest possible patch.",
+      "举个例子，某个页面为了应付格式不一的日期，自己写了转换逻辑。第二个页面照着抄。等到上游终于想统一格式，就得先找出所有悄悄做过修补的调用方。",
+      "Imagine a screen that compensates for an inconsistent date format. Another screen copies the conversion. Soon changing the format means finding every caller that quietly learned to repair it.",
+      "找出你上一次修复的故障。假如明天有人把同样的解法复制到第二个功能里，你会高兴吗？",
+      "Look up the last bug you fixed. If someone copied your solution into a second feature tomorrow, would you be pleased?",
+      [
+        "明天搜代码时，谁会成为范例？",
+        "What will a search turn up tomorrow?",
+        "这条帖子给紧急修复留了余地。如果多个故障出自同一原因，改动范围大一点也可能值得。回到日期这个例子，可以在数据进入系统的边界约定一种格式，把测试也放在那里。",
+        "The post leaves room for urgency. A larger change can be worthwhile when it fixes a shared cause. In the date example, that might mean agreeing on one format at the boundary and testing it there."
+      ],
+      "post"
     ],
     [
       "craft",

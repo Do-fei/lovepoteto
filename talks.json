@@ -39,6 +39,98 @@
     "youtubePublishedAt": "2026-12-16T04:00:17-08:00"
   },
   {
+    "id": "H7KVLsKC2hc",
+    "event": "2026 · X Live · @poteto",
+    "title": "Making a Game Live",
+    "titleZh": "现场做游戏，土豆保龄球好玩吗？",
+    "en": "The audience votes for potato bowling. Lauren asks for several rough, playable prototypes in Unreal Engine. The first useful feedback comes from trying to move around. Even walking is hard. Compare that moment with her later request for faster playtesting. Agents could help establish whether a change works, but deciding whether to play another round still takes a player. The timestamps follow the subtitled YouTube reupload by cesar arechiga. Lauren’s original X broadcast is linked below.",
+    "zh": "观众投票选中了土豆保龄球。Lauren 让 Agent 用虚幻引擎赶出几款能上手的原型。第一轮试玩暴露的问题很具体，连走路都费劲。把这一幕和直播进行到第 3 小时 13 分时她谈试玩效率的片段连起来看，就能听出两种不同的问题。改动生效了吗？这件事可以让 Agent 帮忙验证。还想不想再玩一局？得让玩家回答。时间戳对应 cesar arechiga 上传的 YouTube 字幕转载版，下方另附 Lauren 的 X 原直播。",
+    "duration": 16231,
+    "chapters": [
+      [
+        1064,
+        "投票选出土豆保龄球",
+        "Potato bowling wins the audience poll"
+      ],
+      [
+        1207,
+        "请 Agent 制作几款能玩的虚幻引擎原型",
+        "Requesting several playable Unreal Engine prototypes"
+      ],
+      [
+        2539,
+        "试玩发现连走路都很难",
+        "The first obstacle is walking"
+      ],
+      [
+        2882,
+        "移动的重量感和按键响应",
+        "How much weight should a movement have?"
+      ],
+      [
+        10094,
+        "画面之外，游戏的乐趣在哪里？",
+        "Looking for fun beyond the graphics"
+      ],
+      [
+        11602,
+        "用 Agent 试玩缩短反馈周期",
+        "Shortening the loop with agent playtests"
+      ],
+      [
+        16106,
+        "收播前，她怎样评价这个原型？",
+        "An honest verdict on the unfinished game"
+      ]
+    ],
+    "source": "https://x.com/i/broadcasts/2YRJmylAQLqRZa",
+    "youtubePublishedAt": "2026-12-15T01:27:26-08:00",
+    "reupload": true
+  },
+  {
+    "id": "9Ua34HrWjXc",
+    "event": "2026 · xQc Gaming",
+    "title": "xQc Vibe Coded 9 GAMES in Unreal Engine 5... ft. Lauren Tan & Thariq",
+    "titleZh": "和 xQc 做游戏，怎样把脑海中的手感说清楚？",
+    "en": "Jump to 2:24:50 for the call with Lauren and Thariq. xQc can assemble features, yet the pieces still feel disconnected. Listen for two ways the guests narrow the problem. One is to build a small playable version so you can tell what is fun. The other is to learn the words game developers use. Near the end, a dictionary joke almost buries Lauren’s point. A precise term gives the team and the agent something specific to change on the next attempt.",
+    "zh": "从 2:24:50 跳进 Lauren、Thariq 和 xQc 的通话。xQc 已经能把许多功能拼在一起，玩起来却总觉得哪里不对。留意嘉宾怎样把问题缩小。一条路是先做一个能玩的小游戏，试出乐趣在哪里。另一条路是学会游戏开发者描述手感的词。临近通话结束，大家开起查字典的玩笑，Lauren 随后补了一句关键的说明。知道一个效果叫什么，下一轮才说得清究竟想改哪里。",
+    "duration": 29918,
+    "chapters": [
+      [
+        8690,
+        "跳到 Lauren 和 Thariq 参与的通话",
+        "Join the call with Lauren and Thariq"
+      ],
+      [
+        8785,
+        "功能都做出来了，为什么拼起来不对劲？",
+        "Why the features do not quite fit together"
+      ],
+      [
+        10067,
+        "用小型原型试出乐趣",
+        "Try a small version to find the fun"
+      ],
+      [
+        12200,
+        "如果现在上大学，Lauren 会学什么？",
+        "What would Lauren study today?"
+      ],
+      [
+        13268,
+        "查字典的玩笑和游戏开发术语",
+        "The dictionary joke and the value of precise words"
+      ],
+      [
+        13298,
+        "嘉宾介绍 Lauren 的 pstack",
+        "An introduction to Lauren’s pstack"
+      ]
+    ],
+    "source": "https://x.com/poteto/status/2132279889122476512",
+    "youtubePublishedAt": "2026-12-14T02:53:32-08:00"
+  },
+  {
     "id": "7_kbBlaCQ9k",
     "event": "2026 · Matt Palmer",
     "title": "Software factories, the future of engineering, and mindset with Lauren Tan",

@@ -160,7 +160,7 @@ ${talk.edition==='abridged' ? `<p class="edition">${t('下列时间戳对应 You
 <section class="section">${heading('talks',sections[1][1],talks.length + t(' 场录像',' recordings',' 本の映像'))}<div class="cards">${recentFilms}</div><p>${link(room,t('浏览全部 '+talks.length+' 场录像','Browse all '+talks.length+' recordings','全 '+talks.length+' 本の映像を見る'),'class="button pale"')}</p></section>
 <section class="section">${heading('life',sections[2][1],t('根据互联网公开信息整理','Compiled from publicly available online sources','インターネット上の公開情報をもとに作成'))}<div class="timeline">${milestones}</div></section>`);
   for (const [idx,a] of articles.entries()) {
-    const [slug,id,date,original,zh,english,mirror,openZh,openEn,exampleZh,exampleEn,noteZh,noteEn,detail,kind]=a;
+    const [slug,id,date,original,zh,english,mirror,openZh,openEn,exampleZh,exampleEn,noteZh,noteEn,detail,kind,followUp]=a;
     const next=articles[(idx+1)%articles.length];
     page(slug,t(zh,english,japanese.articles[slug].title),`<article class="reading">
 ${link(home+'#articles',t('返回精读室','Back to the reading room','記事一覧に戻る'))}<p class="meta"><time>${date}</time> · Lauren Tan · ${kind === 'post' ? postLabel : 'X'}</p>
@@ -170,7 +170,7 @@ ${cover(slug,true)}
 <h2>${t('再看一个细节','A closer look','具体例を読み解く')}</h2><p>${esc(t(exampleZh,exampleEn,japanese.articles[slug].example))}</p>
 <h2>${esc(t(detail[0],detail[1],japanese.articles[slug].detailTitle))}</h2><p>${esc(t(detail[2],detail[3],japanese.articles[slug].detail))}</p>
 <aside class="editor"><h2>${t('编者手记','Editor’s notebook','編集ノート')}</h2><p>${esc(t(noteZh,noteEn,japanese.articles[slug].note))}</p></aside>
-<div class="source">${link('https://x.com/poteto/status/'+id,t('阅读 X 原文','Original on X','X で原文を読む'))}${mirror ? link(mirror,t('英文正文镜像','English text mirror','英語原文のミラー')) : ''}</div>
+<div class="source">${link('https://x.com/poteto/status/'+id,t('阅读 X 原文','Original on X','X で原文を読む'))}${followUp ? link('https://x.com/poteto/status/'+followUp,t('作者补充的实验提示词','Lauren’s follow-up prompt','本人による実験用プロンプト')) : ''}${mirror ? link(mirror,t('英文正文镜像','English text mirror','英語原文のミラー')) : ''}</div>
 <hr><p>${t('接着读','Read next','次に読む')} · ${link(file(next[0],locale),t(next[4],next[5],japanese.articles[next[0]].title))}</p></article>`);
   }
 }
