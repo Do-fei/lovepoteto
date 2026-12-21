@@ -1,0 +1,101 @@
+name: Hourly archive check
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+    inputs:
+      replay:
+        description: Test a known long post without publishing
+        type: boolean
+        default: false
+permissions: {}
+concurrency:
+  group: lovepoteto-hourly
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 48
+    outputs:
+      ready: ${{ steps.scan.outputs.ready }}
+      incomplete: ${{ steps.scan.outputs.incomplete }}
+      stale: ${{ steps.live.outputs.stale }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - run: python3 -m unittest discover -s automation
+      - name: Check for unpublished changes
+        if: ${{ !inputs.replay }}
+        id: live
+        run: python3 automation/verify.py --check
+      - uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25
+        if: ${{ !inputs.replay }}
+        with:
+          path: .pending.json
+          key: pending-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: pending-v1-
+      - name: Inspect sources and review readings
+        id: scan
+        run: python3 -u automation/check.py ${{ inputs.replay && '--replay' || '' }}
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        if: steps.scan.outputs.changed == 'yes' && !inputs.replay
+        with:
+          path: .pending.json
+          key: pending-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        if: steps.scan.outputs.ready == 'yes'
+        with:
+          name: readings
+          path: proposals.json
+          if-no-files-found: error
+          retention-days: 1
+          overwrite: true
+  publish:
+    needs: scan
+    if: needs.scan.outputs.ready == 'yes' || needs.scan.outputs.stale == 'yes'
+    permissions:
+      contents: write
+      actions: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        if: needs.scan.outputs.ready == 'yes'
+        with:
+          name: readings
+          path: ${{ runner.temp }}/readings
+      - name: Build and validate all three languages
+        if: needs.scan.outputs.ready == 'yes'
+        run: |
+          python3 -m pip install --only-binary=:all: Pillow==12.2.0
+          python3 automation/apply.py "$RUNNER_TEMP/readings/proposals.json" ${{ inputs.replay && '--replay' || '' }}
+          node build.mjs
+          git add archive.json talks.json japanese.json docs
+          git diff --cached --check
+          git diff --cached --stat
+      - name: Publish only from the expected main revision
+        if: ${{ !inputs.replay }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$(gh api repos/$GITHUB_REPOSITORY/commits/main --jq .sha)" = "$GITHUB_SHA"
+          if ! git diff --cached --quiet; then
+            git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' commit -m 'Archive verified work by Lauren Tan'
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
+          fi
+          gh workflow run pages.yml --ref main
+  coverage:
+    needs: scan
+    if: needs.scan.outputs.incomplete == 'yes'
+    runs-on: ubuntu-24.04
+    steps:
+      - run: |
+          echo "::error::Partial scan. See the source report for failed checks. Other verified entries can still publish."
+          exit 1

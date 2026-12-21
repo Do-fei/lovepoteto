@@ -1,2 +1,7 @@
 .DS_Store
 /dist
+
+__pycache__/
+
+/.pending.json
+/proposals.json
