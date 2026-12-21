@@ -265,6 +265,72 @@
       "post"
     ],
     [
+      "x-2118017093677494706",
+      "2118017093677494706",
+      "2026-11-05",
+      "“some fun slides from my upcoming talk @aiDotEngineer very…”",
+      "Lauren分享AI工程师演讲中的代码发布结果",
+      "Lauren shares code shipping results from AI Engineer talk",
+      null,
+      "Lauren提到她的团队在不阅读代码的情况下，发布了30倍更多的代码，同时保持或提升了性能。",
+      "Lauren discusses how her team ships 30x more code without reading it, maintaining or improving performance.",
+      "如果数据显示十月有约230人向Grok机器人提交了至少一次pull request，则反映了可量化的参与度，但此数据尚未验证且来源存在不确定性。",
+      "If data shows that ~230 people submitted at least one PR to the Grok bot in October, then it reflects a measurable engagement level, though this remains unverified and subject to source uncertainty.",
+      "本篇由 AI 辅助整理。团队具体采取哪些步骤来确保新代码符合打磨标准？",
+      "AI-assisted reading. What specific steps does your team take to ensure new code meets polish standards?",
+      [
+        "Grok机器人中的PR参与情况",
+        "PR participation in Grok bot",
+        "在类似时间段内，你们团队看到了多少活跃贡献者？",
+        "How many active contributors did your team see during a similar time period?"
+      ],
+      "post"
+    ],
+    [
+      "x-2117437607940681849",
+      "2117437607940681849",
+      "2026-11-03",
+      "“maybe a hot take but i now consider adversarial…”",
+      "Lauren批评对抗性代码审查",
+      "Lauren critiques adversarial code reviews",
+      null,
+      "Lauren认为对抗性代码审查浪费计算资源，并建议转向实证和形式化验证方法。",
+      "Lauren argues that adversarial code reviews waste computational resources and suggests shifting focus to empirical and formal verification methods.",
+      "如果一个代理花费时间在细微瑕疵上，可能会忽略代码库中的实质性改进。",
+      "If an agent spends time on minor nitpicks, it may lose track of meaningful improvements in the codebase.",
+      "本篇由 AI 辅助整理。你的团队是否尝试将实证测试与形式化验证结合以降低审查开销？",
+      "AI-assisted reading. Has your team tried combining empirical testing with formal verification to reduce review overhead?",
+      [
+        "Lauren优先考虑的具体改进是什么？",
+        "What specific improvement does Lauren prioritize?",
+        "她的团队是否通过减少bug数量或提升性能指标来衡量移除对抗性审查步骤后的成功？",
+        "Does her team measure success by fewer bugs or better performance metrics after removing adversarial review steps?"
+      ],
+      "post"
+    ],
+    [
+      "x-2117328786555564192",
+      "2117328786555564192",
+      "2026-11-03",
+      "“wow, almost 100k non-story games have been played since…”",
+      "Lauren分享游戏数据和开发进展",
+      "Lauren shares gameplay stats and development updates",
+      null,
+      "Lauren表示自Tibo.dog上线以来，已发生近10万次非剧情模式的游戏会话，并指出实际玩法比剧情模式更有趣。",
+      "Lauren reports that nearly 100,000 non-story game sessions have occurred since Tibo.dog's launch, noting the actual gameplay is more enjoyable than story mode.",
+      "如果游戏自上线以来达到近10万次非剧情游玩，尚不确定真实玩法是否比剧情模式更有趣，但团队已经进行了语言支持和画面优化等改进。",
+      "If the game has reached nearly 100k non-story plays since launch, it is uncertain whether the real game is more fun than story mode, but improvements like language support and visuals have been made.",
+      "本篇由 AI 辅助整理。在规划未来更新时，团队如何优先考虑玩家反馈？",
+      "AI-assisted reading. How might your team prioritize player feedback when planning future updates?",
+      [
+        "你希望玩家提供哪些具体反馈？",
+        "What specific feedback would you ask players to provide?",
+        "您更偏好增加平衡性调整，还是新增如装备系统的内容？",
+        "Would you prefer more balance tweaks or additional content like a gear system?"
+      ],
+      "post"
+    ],
+    [
       "craft",
       "2103571281014861957",
       "2026-09-26",
