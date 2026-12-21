@@ -28,7 +28,7 @@ def output(name, value):
             print(name+'='+str(value), file=f)
 
 
-def collect(fn, keys):
+def collect(fn, keys, records=None):
     ids=set()
     healthy=0
     for key,found,error in parallel(fn, keys):
@@ -38,6 +38,8 @@ def collect(fn, keys):
         else:
             healthy+=1
             ids.update(found)
+            if records is not None:
+                records.update(found)
             log(label+' · '+str(len(found))+' links')
     if not healthy or (fn is index and healthy!=len(keys)):
         errors.append(fn.__name__)
@@ -54,7 +56,8 @@ def discover(held):
     talks=json.loads(Path('talks.json').read_text())
     known={a[1] for a in articles}|{t['id'] for t in talks}
     xids=collect(index,['','/articles'])
-    vids=collect(feed,CHANNELS) | collect(search,['"Lauren Tan" poteto','"poteto" "Grok"'])
+    records={}
+    vids=collect(feed,CHANNELS,records) | collect(search,['"Lauren Tan" poteto','"poteto" "Grok"'])
     candidates={pid for pid in xids if SINCE<=posted(pid)<=NOW}
     candidates.update(v for v in vids if v and re.fullmatch(VIDEO_ID,v))
     for pid in list(held):
@@ -64,7 +67,7 @@ def discover(held):
     ready={k for k in ids if k not in held or held[k][1]<=epoch}
     log(f'{len(known)} already archived · {len(ready)} to inspect · {len(ids-ready)} deferred')
     def load(pid):
-        return load_post(pid) if len(pid)==19 else load_video(pid,talks)
+        return load_post(pid) if len(pid)==19 else load_video(pid,talks,record=records.get(pid))
     items=[]
     for pid,item,error in parallel(load,ready):
         first=held.pop(pid,[epoch])[0]

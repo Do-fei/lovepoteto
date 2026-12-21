@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import check
 from editor import validate, write
-from sources import CHANNELS, chapters, parse_post, parse_video, posted
+from sources import CHANNELS, chapters, from_feed, parse_post, parse_video, posted
 
 
 class ArchiveTest(unittest.TestCase):
@@ -53,6 +53,19 @@ class ArchiveTest(unittest.TestCase):
             chapters(desc,200)
         with self.assertRaises(ValueError):
             chapters(desc+'\n01:20 repeat',500)
+
+    @patch('sources.fetch')
+    def test_feed_corroboration(self,fetch):
+        channel=next(iter(CHANNELS))
+        record=dict(videoId='abcdefghijk',channelId=channel,publishDate='2026-12-01T00:00:00Z')
+        hit=dict(videoId=record['videoId'],lengthText=dict(simpleText='1:32:42'),
+                 ownerText=dict(runs=[dict(navigationEndpoint=dict(browseEndpoint=dict(browseId=channel)))]))
+        fetch.return_value='"videoRenderer":'+json.dumps(hit)
+        self.assertEqual(from_feed(record)['videoDetails']['lengthSeconds'],5562)
+        with self.assertRaises(ValueError):
+            from_feed(dict(record,channelId='wrong-channel'))
+        with self.assertRaises(ValueError):
+            from_feed(dict(record,videoId='wrong-video'))
 
     def test_veto_and_language(self):
         item=parse_post(self.pid,self.tweet)
