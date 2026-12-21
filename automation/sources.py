@@ -48,6 +48,7 @@ def posted(pid):
 
 
 def index(path):
+    found = set()
     for host in MIRRORS:
         try:
             page = fetch('https://' + host + '/poteto' + path)
@@ -58,10 +59,11 @@ def index(path):
             else:
                 require(max(map(posted, ids)) >= SINCE, 'stale index')
             print('X', path or 'timeline', host, len(ids), 'links, latest', posted(max(ids)).isoformat())
-            return ids
+            found.update(ids)
         except Exception as e:
             print('Index unavailable:', host, path, type(e).__name__)
-    raise ValueError('no usable X index')
+    require(found, 'no usable X index')
+    return found
 
 
 def parse_post(pid, tweet):
@@ -102,7 +104,7 @@ def search(query):
         video = json.JSONDecoder().raw_decode(page,m.end())[0]
         title = ''.join(r['text'] for r in video['title']['runs'])
         channel = video['ownerText']['runs'][0].get('navigationEndpoint',{}).get('browseEndpoint',{}).get('browseId')
-        if NAME.search(title) or channel in CHANNELS:
+        if NAME.search(title) or channel in CHANNELS or NAME.search(str(video.get('detailedMetadataSnippets',''))):
             hits.add(video['videoId'])
     return hits
 
@@ -132,10 +134,13 @@ def chapters(desc, duration):
 
 
 def parse_video(vid,player,existing,allow_old=False):
+    require('videoDetails' in player, 'missing YouTube details')
     v = player['videoDetails']
     require(v['videoId']==vid and not v.get('isPrivate'), 'video mismatch')
     meta = player['microformat']['playerMicroformatRenderer']
     when = datetime.fromisoformat(meta['publishDate'].replace('Z','+00:00'))
+    if not when.tzinfo:
+        when = when.replace(tzinfo=timezone.utc)
     if not allow_old and when < SINCE:
         return None
     title,desc = v['title'], v['shortDescription']

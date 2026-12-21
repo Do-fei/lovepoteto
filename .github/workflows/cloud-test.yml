@@ -7,10 +7,23 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - run: bash automation/start-model.sh
-      - run: python3 -u automation/replay.py
+      - run: python3 -u automation/check.py
+      - run: |
+          python3 -m pip install Pillow==12.2.0
+          if [ -e proposals.json ]; then
+            python3 automation/apply.py proposals.json
+            node build.mjs
+          fi
+      - run: |
+          if [ ! -f proposals.json ]; then
+            python3 -u automation/check.py --replay
+            python3 automation/apply.py proposals.json --replay
+            node build.mjs
+          fi
+          git diff --check
+          git status --short|head -35
