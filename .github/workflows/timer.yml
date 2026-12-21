@@ -1,0 +1,44 @@
+name: Archive backup timer
+on:
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: lovepoteto-backup-timer
+  cancel-in-progress: false
+jobs:
+  wake:
+    if: github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    environment:
+      name: archive-interval
+      deployment: false
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Check elapsed time and trigger the hourly gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          api="repos/$GITHUB_REPOSITORY"
+          created=$(gh api "$api/actions/runs/$GITHUB_RUN_ID" --jq .created_at)
+          age=$(( $(date +%s) - $(date -d "$created" +%s) ))
+          echo "Timer elapsed ${age}s" | tee -a "$GITHUB_STEP_SUMMARY"
+          if (( age < 150 )); then
+            echo "::error::Missing environment delay. No work dispatched."
+            exit 1
+          fi
+          pushed=$(gh api "$api" --jq .pushed_at)
+          if (( $(date +%s) - $(date -d "$pushed" +%s) >= 60*86400 )); then
+            echo "Paused after 60 days without a push" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          gh workflow run clock.yml --ref main
+          # Never let a removed or shortened protection rule cause rapid dispatches.
+          if (( age >= 55*60 )); then
+            gh workflow run timer.yml --ref main
+          else
+            echo "Short timer test only. No successor started." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi

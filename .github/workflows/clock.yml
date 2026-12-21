@@ -16,18 +16,18 @@ jobs:
     outputs:
       run: ${{ steps.check.outputs.run }}
     steps:
-      - name: Check this UTC hour for a successful scheduled scan
+      - name: Check this UTC hour for a successful automatic scan
         id: check
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           hour=$(date -u +%Y-%m-%dT%H:00:00Z)
-          echo "Trigger $GITHUB_EVENT_NAME at $(date -u), checking from $hour" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Trigger $GITHUB_EVENT_NAME by $GITHUB_ACTOR at $(date -u), checking from $hour" | tee -a "$GITHUB_STEP_SUMMARY"
           api="repos/$GITHUB_REPOSITORY/actions"
           previous=$(gh api --method GET "$api/workflows/clock.yml/runs" \
-            -f event=schedule -f branch=main -f status=success -f "created=>=$hour" \
-            --jq '.workflow_runs[].id')
+            -f branch=main -f status=success -f "created=>=$hour" \
+            --jq '.workflow_runs[] | select(.event == "schedule" or (.event == "workflow_dispatch" and .actor.login == "github-actions[bot]")) | .id')
           for id in $previous; do
             scanned=$(gh api "$api/runs/$id/jobs" --jq '[.jobs[] | select((.name | endswith("/ scan")) and .conclusion == "success")] | length')
             if [[ "$scanned" -gt 0 ]]; then
@@ -36,7 +36,7 @@ jobs:
               exit 0
             fi
           done
-          echo "No successful scheduled scan in this hour" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "No successful automatic scan in this hour" | tee -a "$GITHUB_STEP_SUMMARY"
           echo 'run=yes' >> "$GITHUB_OUTPUT"
   archive:
     needs: due
@@ -46,4 +46,4 @@ jobs:
       actions: write
     uses: ./.github/workflows/hourly.yml
     with:
-      collect_only: ${{ github.event_name != 'schedule' }}
+      collect_only: ${{ github.event_name != 'schedule' && github.actor != 'github-actions[bot]' }}
