@@ -112,9 +112,35 @@ def search(query):
 def feed(channel):
     root = ET.fromstring(fetch(YOUTUBE+'feeds/videos.xml?channel_id='+channel))
     require(root.tag.endswith('feed'), 'unavailable feed')
-    return {e.findtext('{*}videoId') for e in root.findall('{*}entry')
-            if NAME.search((e.findtext('{*}title') or '')+' '+(e.findtext('.//{*}description') or ''))
-            and datetime.fromisoformat(e.findtext('{*}published').replace('Z','+00:00')) >= SINCE}
+    records={}
+    for entry in root.findall('{*}entry'):
+        vid=entry.findtext('{*}videoId') or ''
+        title=entry.findtext('{*}title') or ''
+        desc=entry.findtext('.//{*}description') or ''
+        date=entry.findtext('{*}published')
+        if (re.fullmatch(VIDEO_ID,vid) and entry.findtext('{*}channelId')==channel
+                and NAME.search(title+' '+desc)
+                and datetime.fromisoformat(date.replace('Z','+00:00')) >= SINCE):
+            records[vid]=dict(channelId=channel,videoId=vid,title=title,shortDescription=desc,publishDate=date)
+    return records
+
+
+def from_feed(record):
+    """Require YouTube search to confirm the exact feed item and runtime."""
+    page=fetch(YOUTUBE+'results?search_query='+record['videoId'])
+    for m in re.finditer('"videoRenderer":',page):
+        hit=json.JSONDecoder().raw_decode(page,m.end())[0]
+        if hit.get('videoId')!=record['videoId']:
+            continue
+        owner=hit['ownerText']['runs'][0]['navigationEndpoint']['browseEndpoint']['browseId']
+        require(owner==record['channelId'] and owner in CHANNELS,'channel mismatch')
+        runtime=hit.get('lengthText',{}).get('simpleText','')
+        require(re.fullmatch(r'(?:[0-9]{1,2}:)?[0-9]{1,2}:[0-5][0-9]',runtime),'unknown runtime')
+        seconds=sum(int(n)*60**i for i,n in enumerate(reversed(runtime.split(':'))))
+        require('LIVE' not in str(hit.get('badges',[])), 'live or upcoming video')
+        return dict(videoDetails=dict(record,lengthSeconds=seconds),
+                    microformat=dict(playerMicroformatRenderer=dict(publishDate=record['publishDate'])))
+    raise ValueError('could not corroborate feed metadata')
 
 
 def chapters(desc, duration):
@@ -158,12 +184,18 @@ def parse_video(vid,player,existing,allow_old=False):
                 channel=v['channelId'],cues=chapters(desc,duration),text=desc[:6000])
 
 
-def load_video(vid, existing, allow_old=False):
+def load_video(vid, existing, allow_old=False, record=None):
     require(re.fullmatch(VIDEO_ID,vid),'invalid video ID')
-    s=fetch(YOUTUBE+'watch?v='+vid)
-    m=re.search(r'var ytInitialPlayerResponse\s*=\s*',s)
-    require(m,'unavailable video page')
-    player=json.JSONDecoder().raw_decode(s,m.end())[0]
+    try:
+        s=fetch(YOUTUBE+'watch?v='+vid)
+        m=re.search(r'var ytInitialPlayerResponse\s*=\s*',s)
+        require(m,'unavailable video page')
+        player=json.JSONDecoder().raw_decode(s,m.end())[0]
+        require('videoDetails' in player,'missing YouTube details')
+    except (ValueError,subprocess.TimeoutExpired):
+        if not record:
+            raise
+        player=from_feed(record)
     return parse_video(vid,player,existing,allow_old)
 
 

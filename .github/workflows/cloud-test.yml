@@ -12,7 +12,8 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - run: python3 -u automation/check.py --replay
+      - run: bash automation/start-model.sh
+      - run: python3 -u automation/video_test.py
       - run: |
           python3 -m pip install Pillow==12.2.0
           python3 automation/apply.py proposals.json --replay
