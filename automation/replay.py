@@ -9,10 +9,8 @@ print('Articles recovered',len(articles & {a[1] for a in json.load(open('archive
 require(pid in timeline and '2123159537016533493' in articles,'missing reference posts')
 a=load_post('2123159537016533493')
 print(a['kind'],len(a['text']))
-v=load_video('wyM8cSv85hk',[],True)
-print(v['original'],v['cues'])
 p=load_post(pid)
 print(p['kind'],len(p['text']),flush=True)
-for item in [p,v]:
+for item in [p]:
  result=write(item)
  print(json.dumps(result,ensure_ascii=False),flush=True)
