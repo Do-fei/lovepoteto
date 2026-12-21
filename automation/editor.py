@@ -21,7 +21,9 @@ DISCLOSE = {
 def ask(task, data, keys, typ='string'):
     schema={'type':'object','properties':{k:{'type':typ} for k in keys},
             'required':list(keys),'additionalProperties':False}
-    payload={'model':'writer','temperature':0.1,'seed':41,'max_tokens':1500,
+    task+='\nReturn exactly one compact JSON object. Use these keys in this order: '+', '.join(keys)
+    task+='. Each value must be a JSON '+typ+'. No other keys or text. Use one short sentence per field, except notes.'
+    payload={'model':'writer','temperature':0.35,'seed':41,'repeat_penalty':1.12,'max_tokens':850,
              'response_format':{'type':'json_object','schema':schema},
              'messages':[{'role':'system','content':RULES+'\n'+task},
                          {'role':'user','content':json.dumps(data,ensure_ascii=False)}]}
@@ -29,6 +31,7 @@ def ask(task, data, keys, typ='string'):
                                    json.dumps(payload).encode(),{'Content-Type':'application/json'})
     with urllib.request.urlopen(request,timeout=380) as res:
         choice=json.load(res)['choices'][0]
+    print('Editor',keys[0],choice['finish_reason'],len(choice['message']['content']),flush=True)
     require(choice['finish_reason']=='stop','model output incomplete')
     result=json.loads(choice['message']['content'])
     require(set(result)==set(keys),'unexpected fields')
@@ -71,7 +74,7 @@ Give a concise title. For each cueNNN field, paraphrase the provided chapter at 
         task="""In English, write an original close reading for engineers. Short engaging title,
 opening on the core idea, example unpacking one concrete detail in the source, detailTitle as a
 short question, detail exploring an implication, note as a practical question for readers.
-Write 25-45 words per paragraph. Avoid repeating the same idea. Treat examples as examples."""
+Write 15-32 words per field, except for the short titles. Avoid repeating the same idea. Treat examples as examples."""
     keys=fields(item)
     result={'en':ask(task,evidence,keys)}
     for code in ('zh','ja'):
