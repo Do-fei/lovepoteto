@@ -44,6 +44,12 @@ def fields(item):
     return ['title','opening','example','detailTitle','detail','note']
 
 
+def check_framing(item,english):
+    if item['kind']!='video' and re.search(r'\b(if|could|might|imagine|hypothetically)\b',item.get('text',''),re.I):
+        require(re.search(r'\b(if|would|could|might|imagine|suppose|may|consider)\b',english['example'],re.I),
+                'missing hypothetical framing')
+
+
 def validate(item,translations):
     require(set(translations)==set(LANGS),'missing language')
     for lang,row in translations.items():
@@ -55,9 +61,7 @@ def validate(item,translations):
         if lang=='en':
             if item['kind']!='video':
                 require(all(row[k].strip().endswith('?') for k in ('detail','note')), 'expected reader questions')
-                if re.search(r'\b(if|could|might|imagine|hypothetically)\b',item.get('text',''),re.I):
-                    require(re.search(r'\b(if|would|could|might|imagine|suppose|may|consider)\b',row['example'],re.I),
-                            'missing hypothetical framing')
+                check_framing(item,row)
             require(len(prose.split())>=45 and not re.search('[ぁ-ヿ一-鿿]',prose),'invalid English')
         if lang=='zh':
             require(len(re.findall('[一-鿿]',prose))>=40 and not re.search('[ぁ-ヿ]',prose),'invalid Chinese')
@@ -77,7 +81,8 @@ Suggest a specific question for viewers. Never imply you watched the recording.
 Give a concise title. For each cueNNN field, paraphrase the provided chapter at that exact second."""
     else:
         task="""Write a close reading in plain English. Keep the author's scope and caveats.
-title: short and specific. opening: paraphrase the writer's actual advice including who should do what and why.
+title: short and specific. opening: describe what Lauren did or argued, preserving the actual object and purpose.
+Keep a personal experience in the third person. Do not turn it into general advice.
 example: unpack one concrete detail the writer gives. If the source mentions any possibility or condition,
 begin example with 'Imagine' or 'If' and preserve the hypothetical framing.
 detailTitle: short neutral heading naming a concept in the post.
@@ -87,6 +92,14 @@ Use 15-30 words per field except headings. No new claims, causal inferences or i
 Do not infer what the opposite case means. Write for a colleague, avoiding abstract business language."""
     keys=fields(item)
     result={'en':ask(task,evidence,keys)}
+    try:
+        check_framing(item,result['en'])
+    except ValueError:
+        # Repair only the rejected field before spending time on translations.
+        correction=ask("Rewrite the example in 15-30 words. Start with If and preserve the source's actual condition and uncertainty. Do not invent an outcome.",
+                       {'source':evidence,'example':result['en']['example']},['example'])
+        result['en']['example']=correction['example']
+        check_framing(item,result['en'])
     for code in ('zh','ja'):
         result[code]=ask('Translate each field into '+LANGS[code]+
             '. Preserve questions and conditional wording. In software engineering PR means pull request. Use natural, concrete language and translate terms in context. Do not add commentary.',result['en'],keys)
@@ -95,7 +108,8 @@ Do not infer what the opposite case means. Write for a colleague, avoiding abstr
     verdict=ask("""Review independently. Mark each boolean true only if supported.
 primary: first-person post by Lauren Tan, or official session with her as speaker, not a clip, repost or commentary.
 substantive: an engineering, design, AI or career insight, not a promotion or short announcement.
-grounded: the English draft and any chapter labels are supported by this source. Reader questions and
+grounded: the English draft and any chapter labels are supported by this source. Check what was made,
+its purpose and who did it. Reject a change of subject or purpose. Reader questions and
 clearly labeled interpretations are allowed. Reject invented events, measurements and unsupported claims.
 Reject an inference about the opposite case, a hypothetical stated as fact or a proxy presented as a direct measure.
 faithful: the Chinese and Japanese drafts preserve the English meaning and use the correct languages.

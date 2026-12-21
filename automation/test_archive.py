@@ -89,6 +89,17 @@ class ArchiveTest(unittest.TestCase):
         with patch('editor.ask',side_effect=[en,zh,ja,dict(primary=True,substantive=True,grounded=False,faithful=True,safe=True)]):
             with self.assertRaisesRegex(ValueError,'grounded'):
                 write(item)
+        conditional=dict(item,text='If you use the tool, you might find a bug.')
+        correction=dict(example='If you use the tool, you might find a bug.')
+        verdict=dict(primary=True,substantive=True,grounded=True,faithful=True,safe=True)
+        with patch('editor.ask',side_effect=[en.copy(),correction,zh,ja,verdict]) as ask:
+            self.assertEqual(write(conditional)['en']['example'],correction['example'])
+            self.assertEqual(ask.call_args_list[2].args[1]['example'],correction['example'])
+            self.assertEqual(ask.call_count,5)
+        with patch('editor.ask',side_effect=[en.copy(),dict(example='A bug was found.')]) as ask:
+            with self.assertRaisesRegex(ValueError,'hypothetical'):
+                write(conditional)
+            self.assertEqual(ask.call_count,2)
 
     @patch('check.discover_x',return_value={'2133398629218210138','2132325221256532115'})
     @patch('check.load_post')
