@@ -71,9 +71,17 @@ class ArchiveTest(unittest.TestCase):
         item=parse_post(self.pid,self.tweet)
         ja=json.loads(Path('japanese.json').read_text())['articles']['pr-signals']
         en={k:'The details of engineering work matter to the reader.' for k in ja}
+        for key in ('detail','note'):
+            en[key]='What would you ask about the specific engineering work?'
         zh={k:'工作细节值得仔细推敲。' for k in ja}
         tr=dict(en=en,zh=zh,ja=ja)
         validate(item,tr)
+        with self.assertRaisesRegex(ValueError,'hypothetical'):
+            validate(dict(item,text='You might consider doing this'),tr)
+        bad=copy.deepcopy(tr)
+        bad['en']['detail']='Work must always proceed quickly.'
+        with self.assertRaisesRegex(ValueError,'reader questions'):
+            validate(item,bad)
         bad=copy.deepcopy(tr)
         bad['en']['title']='<script>'
         with self.assertRaises(ValueError):
