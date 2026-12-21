@@ -1,0 +1,28 @@
+name: Check cloud sources
+on:
+  push:
+    branches: [automation/hourly]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Test public feeds against archived IDs
+        shell: python
+        run: |
+          import subprocess, concurrent.futures, re
+          urls=['https://'+h+'/poteto' for h in 'xcopy.uk nitter.ip6arpa.uk nitter.mizuki.st nitter.netbub.com nitter.catsarch.com nitter.r4fo.com nitter.click www.nitter.gq'.split()]
+          urls+=['https://api.fxtwitter.com/poteto/status/2133398629218210138','https://api.fxtwitter.com/poteto/status/2123159537016533493','https://www.youtube.com/results?search_query=Lauren+Tan+poteto','https://www.youtube.com/watch?v=wyM8cSv85hk','https://www.youtube.com/feeds/videos.xml?channel_id=UCxBcwypKK-W3GHd_RZ9FZrQ','https://xcopy.uk/poteto/articles','https://xcopy.uk/poteto/search?f=tweets&q=from%3Apoteto','https://www.teapawt.org/poteto']
+          def check(u):
+            r=subprocess.run(['curl','-sS','--compressed','-L','--max-time','20','-w','%{http_code}',u],capture_output=True)
+            s=r.stdout.decode(errors='ignore')
+            ids=set(re.findall(r'/poteto/status/(\d{19})',s))
+            print(u, s[-3:] if s[-3:].isdigit() else r.returncode,len(s),len(ids),max(ids or ['0']),[k for k in ['2133398629218210138','2123159537016533493','is_note_tweet','blocks','videoRenderer','videoDetails','wyM8cSv85hk','<entry>'] if k in s])
+          with concurrent.futures.ThreadPoolExecutor(5) as pool:list(pool.map(check,urls))
+      - run: bash automation/start-model.sh
+      - run: curl -fsS http://127.0.0.1:8093/v1/chat/completions -H 'Content-Type:application/json' -d '{"model":"writer","messages":[{"role":"user","content":"Say hello in English, Chinese, and Japanese."}],"max_tokens":100}'
