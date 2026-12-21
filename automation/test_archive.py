@@ -90,11 +90,12 @@ class ArchiveTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'grounded'):
                 write(item)
 
+    @patch('check.discover_x',return_value={'2133398629218210138','2132325221256532115'})
     @patch('check.load_post')
     @patch('check.collect')
-    def test_no_repeat(self,collect,load):
-        collect.side_effect=[{self.pid,'2132325221256532115'},{'u5OUdy1VuEw'},set()]
+    def test_no_repeat(self,collect,load,discover_x):
+        collect.side_effect=[{'u5OUdy1VuEw'},set()]
         held={self.pid:[check.epoch,0],'u5OUdy1VuEw':[check.epoch,0]}
-        self.assertEqual(check.discover(held),[])
+        self.assertEqual(check.discover(held,{}),[])
         self.assertEqual(held,{})
         load.assert_not_called()
