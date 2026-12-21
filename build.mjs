@@ -97,8 +97,12 @@ ${alternates}<title>${esc(title)} · LovePoteto</title><link rel="stylesheet" hr
   function heading(id,label,count) {
     return `<div class="section-head"><h2 id="${id}">${label}</h2><span class="meta">${count}</span></div>`;
   }
-  const cards = articles.map(([slug,,date,original,zh,english]) =>
-    `<a class="card" href="${file(slug,locale)}">${cover(slug)}<time datetime="${date}">${date}</time><strong>${esc(t(zh,english,japanese.articles[slug].title))}</strong><small lang="en">${esc(original)}</small></a>`).join('\n');
+  const postLabel = t('X 长帖','Long post on X','X の長文ポスト');
+  const cards = articles.map(entry => {
+    const [slug,,date,original,zh,english] = entry;
+    const kind = entry[14];
+    return `<a class="card" href="${file(slug,locale)}">${cover(slug)}<time datetime="${date}">${date}${kind === 'post' ? ' · '+postLabel : ''}</time><strong>${esc(t(zh,english,japanese.articles[slug].title))}</strong><small lang="en">${esc(original)}</small></a>`;
+  }).join('\n');
   const room = file('screenings',locale);
   const filmPage = talk => file('film-'+talk.id,locale);
   const videoUrl = id => 'https://www.youtube.com/watch?v='+id;
@@ -152,14 +156,14 @@ ${talk.edition==='abridged' ? `<p class="edition">${t('下列时间戳对应 You
   page('index', t('首页','Home','ホーム'),`<section class="hero"><div class="halo"><div class="portrait" role="img" aria-label="${t('戴圆眼镜的卡通 Lauren，双手捧着露出金黄内芯的烤红薯','Cartoon Lauren in round glasses, holding a steaming golden sweet potato','丸眼鏡をかけたローレンのイラスト。両手には、割ると黄金色の中身がのぞく焼き芋。')}"></div><span aria-hidden="true" class="star s1">✧</span><span aria-hidden="true" class="star s2">✦</span><span aria-hidden="true" class="star s3">✧</span></div>
 <h1 lang="en">Love <i>poteto</i></h1><p>${tagline}</p>
 <div class="hero-links">${link('#articles',t('文章精读','Reading room','記事を読む'),'class="button"')}${link(room,t('演讲放映室','Screening room','講演シアター'),'class="button pale"')}</div></section>
-<section class="section">${heading('articles',sections[0][1],articles.length + t(' 篇选读',' readings',' 本の記事'))}<div class="cards">${cards}</div><p class="meta">${t('收录 Lauren 在 X 发表的原创长文，发布日期按北京时间显示。','These essays come from Lauren’s Articles on X. Dates are shown in Beijing time (UTC+8).','ローレンが X で公開した記事を収録しています。公開日は北京時間（UTC+8）で表記しています。')} ${link('https://x.com/poteto/articles',t('查看 X 文章目录','View the X Articles index','X の記事一覧へ'))}</p></section>
+<section class="section">${heading('articles',sections[0][1],articles.length + t(' 篇选读',' readings',' 本の記事'))}<div class="cards">${cards}</div><p class="meta">${t('收录 Lauren 在 X 发表的专栏文章和原创长帖，日期按北京时间显示。','This collection includes Lauren’s articles and longer posts on X. Dates are shown in Beijing time (UTC+8).','ローレンが X で公開した記事と長文ポストを収録しています。公開日は北京時間（UTC+8）で表記しています。')} ${link('https://x.com/poteto/articles',t('查看 X 文章目录','View the X Articles index','X の記事一覧へ'))}</p></section>
 <section class="section">${heading('talks',sections[1][1],talks.length + t(' 场录像',' recordings',' 本の映像'))}<div class="cards">${recentFilms}</div><p>${link(room,t('浏览全部 '+talks.length+' 场录像','Browse all '+talks.length+' recordings','全 '+talks.length+' 本の映像を見る'),'class="button pale"')}</p></section>
 <section class="section">${heading('life',sections[2][1],t('根据互联网公开信息整理','Compiled from publicly available online sources','インターネット上の公開情報をもとに作成'))}<div class="timeline">${milestones}</div></section>`);
   for (const [idx,a] of articles.entries()) {
-    const [slug,id,date,original,zh,english,mirror,openZh,openEn,exampleZh,exampleEn,noteZh,noteEn,detail]=a;
+    const [slug,id,date,original,zh,english,mirror,openZh,openEn,exampleZh,exampleEn,noteZh,noteEn,detail,kind]=a;
     const next=articles[(idx+1)%articles.length];
     page(slug,t(zh,english,japanese.articles[slug].title),`<article class="reading">
-${link(home+'#articles',t('返回精读室','Back to the reading room','記事一覧に戻る'))}<p class="meta"><time>${date}</time> · Lauren Tan · X</p>
+${link(home+'#articles',t('返回精读室','Back to the reading room','記事一覧に戻る'))}<p class="meta"><time>${date}</time> · Lauren Tan · ${kind === 'post' ? postLabel : 'X'}</p>
 <h1>${esc(t(zh,english,japanese.articles[slug].title))}</h1><div lang="en">${esc(original)}</div>
 ${cover(slug,true)}
 <h2>${t('从哪里读起','Where to begin','読む手がかり')}</h2><p>${esc(t(openZh,openEn,japanese.articles[slug].opening))}</p>

@@ -1,6 +1,94 @@
 {
   "articles": [
     [
+      "pr-signals",
+      "2133398629218210138",
+      "2026-12-17",
+      "“a lot of people dunk on counting PRs and commits…”",
+      "看到 PR 数量异常高，下一句该问什么？",
+      "What would you ask the engineer who ships the most PRs?",
+      null,
+      "一位工程师提交的合并请求（PR）比同事多得多。作为负责人，你点开他的项目，最想弄明白什么？Lauren 引用 Jean-Michel Lemieux 分享的 Shopify 工程数据，把问题落在了这场谈话上。一个显眼的数字，能帮你找到值得请教的人。",
+      "A chart shared by Jean-Michel Lemieux about engineering at Shopify prompts Tan to imagine a conversation. Someone on your team ships far more pull requests than their peers. You have a name and a number. What would you like to learn from that person?",
+      "读第二段时，留意她给高产加上的条件。这位工程师同时完成了更多项目，交付的东西也经得起细看。有了这两条线索，才值得追问他怎么做到了，哪些经验同事也能用上。单看 PR 数量，连一项改动拆成了几次提交都分辨不出来。",
+      "Read the conditions Tan adds in the second paragraph. The engineer also finishes more projects, and the work shows care. Together those observations give a manager a reason to ask how the work gets done and which parts others could adopt. A pull request count alone cannot tell you how finely someone divided a change.",
+      "下次复盘，挑一个交付得比预期快、上线后也很稳定的项目。请作者带大家走一遍最省时间的那一步，看看另一位同事能否复用。",
+      "Pick a project that shipped early and held up well. Ask its author to walk the team through the step that saved the most time. Can a colleague repeat it?",
+      [
+        "有余力时，团队敢接什么项目？",
+        "Which projects become possible?",
+        "最后一段换了一个衡量单位。即使团队平时用不着交付几千个 PR，拥有稳定处理大量改动的能力，也会影响立项时的判断。她举了一个极端的例子，一个工程师独自把整个应用迁到另一种语言。过去在讨论中很快被划掉的选项，现在值得重新估算了。",
+        "Tan closes by separating what a team can do from how often it needs to do it. The ability to handle thousands of changes confidently could alter a planning meeting even in a quiet month. Her example is a single engineer moving an entire application to another language. An idea once crossed off the list might now deserve an estimate."
+      ],
+      "post"
+    ],
+    [
+      "rough-sketches",
+      "2132991639727849748",
+      "2026-12-16",
+      "“embrace the slop”",
+      "先画几笔乱的，再从里面找出一座城",
+      "Finding a city in a few stray brushstrokes",
+      null,
+      "Lauren 讲起一种快速绘画的起手式。画家用大刷子或画刀随意抹几笔，退后看看，色块之间或许就冒出了一座科幻城市的轮廓。最先落在画布上的痕迹，给了画家一个意料之外的观察角度。",
+      "Tan opens with a speedpainting exercise. Spread paint across a canvas with a broad brush or a palette knife, step back and look for shapes that suggest something. A science-fiction skyline might emerge from an accidental gap between two strokes. Now the artist has something to develop.",
+      "她把这个动作搬到了软件设计里。先让 Agent 列出十种最常见的做法，暂时搁到一边。再做五个用完可以丢掉的原型，彼此尽量拉开距离。架构、角色造型和界面布局，都可以这样试。",
+      "Her prompt for a coding agent starts with the ten most familiar solutions. Set those aside. Make five disposable prototypes that differ from the familiar answers and from one another. She applies the same exercise to software architecture, character design and interface layouts.",
+      "先给每版写一句“我想留下的部分”，再决定要不要保留整版。最奇怪的那一版，可能只贡献了一个好用的按钮。",
+      "Write down one thing worth keeping from each version before choosing a favorite. The strangest sketch may contribute a single excellent button.",
+      [
+        "为什么要把五个原型放在同一个切换器里？",
+        "Why put the sketches behind one switcher?",
+        "这条提示词里最容易漏读的要求，是让人能在几个版本之间来回切换。想象同一批文章，一版按时间排，一版沿着问题展开。切换的一瞬间，你也许会发现，自己喜欢前者的节奏，却更想保留后者的入口。下一笔就有了方向。",
+        "The small request for a switcher changes how you look at the results. Imagine the same essays arranged by date in one version and by the questions they answer in another. Switching back and forth, you might like the rhythm of the first and the way into a story offered by the second. That gives the next draft a direction."
+      ],
+      "post"
+    ],
+    [
+      "game-agents",
+      "2131783153215766591",
+      "2026-12-13",
+      "“rageprompt like a super overlord”",
+      "让一万名机器人来试玩，出错后留下什么？",
+      "What should 10,000 playtesters leave behind?",
+      null,
+      "这篇长帖读起来像游戏制作人在片场喊话。Lauren 给 Agent 开了一张夸张的任务单，从同时做五个游戏版本，到让一万个机器人在地图里找出能穿过去的墙。这里的数字出自她写的提示词，原帖没有给出实测结果。",
+      "Tan writes like a game director calling out increasingly extravagant orders. Build five versions in parallel. Send ten thousand bots across the map looking for walls they can walk through. The numbers belong to a playful set of prompts. The post provides no benchmark results.",
+      "她要求每次崩溃都留下能重放现场的随机种子。想象某个角色恰好在撤离时拿到了两份相同的战利品。要是下一局找不到触发条件，开发者就很难判断修复有没有生效。能重现那一局，才有机会比较修复前后的差异。",
+      "One instruction deserves a second look. Save a replay seed for every crash. Imagine a player extracting with two copies of a unique item. If nobody can trigger that sequence again, how will the developer know whether a fix worked? Replaying the same round gives the team a before and an after.",
+      "下一次试玩时，留下一段可重放的操作，再写一句这局游戏违反了什么规则。把两样东西一起交给修复问题的人。",
+      "For the next broken playthrough, save the actions needed to replay it and write one sentence describing the rule it broke. Give both to the person making the fix.",
+      [
+        "把一次撞墙写成一条规则",
+        "From one replay to a rule",
+        "她还让 Agent 从拾取到撤离的过程中找出始终应该成立的条件，并尝试举出反例。比如一件唯一的物品，结算后只能入账一次。某次重放能检查当时那条路线，把规则写成性质测试，还能检查换了动作顺序后会不会再出错。",
+        "Tan also asks agents to identify conditions that should always hold when players collect loot and leave the map, then look for counterexamples. A unique item, for instance, should be credited only once. A replay checks one route through the map. A property test can check the same rule across many different sequences of moves."
+      ],
+      "post"
+    ],
+    [
+      "cursor-rewrite",
+      "2127474814063645003",
+      "2026-12-01",
+      "“we rewrote cursor from scratch!”",
+      "重写 Cursor 的六周，从哪里算起？",
+      "What did six weeks of rebuilding Cursor include?",
+      null,
+      "Lauren 的开场白很容易让人想象一张白纸。读到第二段才发现，团队手上已经有了 Dune，也就是 Grok Bot 使用的客户端框架。理解这次重写的速度，得先分清哪些东西要重新做，哪些已有的工程基础可以沿用。",
+      "Tan opens with the thrill of a fresh start. A paragraph later she names something the team already had. Dune, the client framework behind Grok Bot, could support the new editor too. To understand the pace of the rewrite, start by separating what the team rebuilt from what it could carry forward.",
+      "她把最初的想法和概念验证归给 @paulr_co。他在 Projects 里调动多个 Agent 做出了原型。随后其他成员通过多人协作加入，一起补齐原有功能、打磨细节。原型回答了“这条路走得通吗”，团队接下来要回答“老用户的工作还能照常做吗”。",
+      "Tan credits @paulr_co with the idea and the first proof of concept. He coordinated agents in Projects to build it. The rest of the team joined through multiplayer Projects to close feature gaps and polish the experience. The prototype could answer “Can we do this?” Existing users would have a different question. Can I still do my work?",
+      "如果要验收一次编辑器重写，我会请一位老用户打开昨天的项目，照平常的方式继续工作，记下他第一次停下来找东西的地方。",
+      "For an editor rewrite, I would ask a longtime user to open yesterday’s project and pick up where they left off. Note the first time they pause to look for something.",
+      [
+        "功能追平与决定发布",
+        "Feature parity and the decision to ship",
+        "按 Lauren 的说法，从构想到功能追平大约花了六周。她随后提到，团队看到新版本的还原程度和运行表现，才下定决心把它交给用户。读到这里，就能给“六周”找到明确的终点。原帖没有把整个发布过程都算进这段时间。",
+        "Tan puts the interval from the initial idea to full parity at roughly six weeks. She then describes how closely the new version matched the original and how well it ran. Those observations convinced the team to ship. The six-week estimate has a precise endpoint, and the post leaves the release timeline open."
+      ],
+      "post"
+    ],
+    [
       "automate",
       "2123159537016533493",
       "2026-11-19",
