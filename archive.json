@@ -221,6 +221,28 @@
       "post"
     ],
     [
+      "x-2119313621188849806",
+      "2119313621188849806",
+      "2026-11-08",
+      "“i asked grok bot to make a video about…”",
+      "使用AI在词汇有限时翻译音乐意图",
+      "Using AI to Translate Musical Intent When Vocabulary Is Limited",
+      null,
+      "在制作音乐视频时，明确表达你的愿景，并承认自己缺乏技术术语，利用AI工具如/sharpen和/in-your-own-words来澄清创作意图。",
+      "When creating music videos, describe your vision clearly by admitting you lack technical vocabulary and use AI tools like /sharpen and /in-your-own-words to clarify intent.",
+      "如果你说‘我缺乏描述想要内容的词汇’，AI可以将你的想法重新表述为更贴近实际目标的通俗表达。",
+      "If you say 'I lack the vocabulary to describe what I want,' the bot can reframe your idea into accessible terms that better match your actual goal.",
+      "本篇由 AI 辅助整理。团队中是否有成员目前通过要求AI提供plain-language总结来验证输出结果？",
+      "AI-assisted reading. In your team, does anyone currently verify AI outputs by asking for a plain-language summary?",
+      [
+        "如何验证AI对音乐愿景的理解",
+        "How to Validate AI Understanding of Your Musical Vision",
+        "在最终确定提示词前，是否应要求AI解释其理解的内容？",
+        "Should you ask the AI to explain its interpretation before finalizing the prompt? "
+      ],
+      "post"
+    ],
+    [
       "craft",
       "2103571281014861957",
       "2026-09-26",
