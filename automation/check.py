@@ -7,8 +7,9 @@ import sys
 from pathlib import Path
 
 from editor import write
-from sources import (CHANNELS, NOW, SINCE, POST_ID, VIDEO_ID, feed, index, load_post,
-                     load_video, parallel, posted, require, search)
+from sources import (CHANNELS, NOW, SINCE, VIDEO_ID, feed, load_post,
+                     load_video, parallel, require, search)
+from x_index import X_SINCE, discover_x
 
 pending = Path('.pending.json')
 proposals = Path('proposals.json')
@@ -41,7 +42,7 @@ def collect(fn, keys, records=None):
             if records is not None:
                 records.update(found)
             log(label+' · '+str(len(found))+' links')
-    if not healthy or (fn is index and healthy!=len(keys)):
+    if not healthy:
         errors.append(fn.__name__)
     return ids
 
@@ -51,21 +52,30 @@ def link(pid):
                           else 'https://www.youtube.com/watch?v=')+pid+')'
 
 
-def discover(held):
+def discover(held, checked):
     articles=json.loads(Path('archive.json').read_text())['articles']
     talks=json.loads(Path('talks.json').read_text())
     known={a[1] for a in articles}|{t['id'] for t in talks}
     # Exact IDs resolved by manual review may still be in the last Actions cache.
     reviewed=set(json.loads(Path(__file__).with_name('reviewed.json').read_text()))
-    xids=collect(index,['','/articles'])
+    xids=discover_x(articles,log,errors)
     records={}
     vids=collect(feed,CHANNELS,records) | collect(search,['"Lauren Tan" poteto','"poteto" "Grok"'])
-    candidates={pid for pid in xids if SINCE<=posted(pid)<=NOW}
+    candidates=set(xids)
     candidates.update(v for v in vids if v and re.fullmatch(VIDEO_ID,v))
+    for pid, expiry in list(checked.items()):
+        if expiry<=epoch or pid in held or pid in known or pid in reviewed:
+            del checked[pid]
     for pid in list(held):
-        if pid in known or pid in reviewed or held[pid][0]<SINCE.timestamp():
+        if len(pid)==19:
+            expired=held[pid][0]<X_SINCE.timestamp()
+        else:
+            expired=held[pid][0]<SINCE.timestamp()
+        if expired:
+            log('Retry window elapsed '+link(pid))
+        if pid in known or pid in reviewed or expired:
             del held[pid]
-    ids=(candidates|set(held))-known-reviewed
+    ids=(candidates|set(held))-known-reviewed-set(checked)
     ready={k for k in ids if k not in held or held[k][1]<=epoch}
     log(f'{len(known)} already archived · {len(ready)} to inspect · {len(ids-ready)} deferred')
     def load(pid):
@@ -77,59 +87,92 @@ def discover(held):
             log('Retry '+link(pid)+' · '+error)
             held[pid]=[first,0]
         elif item:
+            log('Eligible for review '+link(pid))
             items.append(item)
             held[pid]=[first,0]
+        elif len(pid)==19:
+            # Only cache a definitive negative, never failed or incomplete responses.
+            checked[pid]=epoch+86400
     for pid in sorted(ids-ready):
         log('Awaiting another review '+link(pid))
-    return sorted(items,key=lambda item:item['date'],reverse=True)
+    # Break ties by publication date. A busy feed cannot starve older queued work.
+    items.sort(key=lambda item:item['date'],reverse=True)
+    return sorted(items,key=lambda item:held[item['id']][0])
 
 
-def run(replay):
-    old=json.loads(pending.read_text()) if pending.exists() else {}
-    held=old.copy()
+def state():
+    saved=json.loads(pending.read_text()) if pending.exists() else {}
+    # The previous cache contained just the queue.
+    return saved if 'queue' in saved else {'queue':saved,'checked':{}}
+
+
+def save(saved):
+    pending.write_text(json.dumps(saved,sort_keys=True))
+
+
+def collect_batch(batch):
+    saved=state()
+    items=discover(saved['queue'],saved['checked'])
+    save(saved)
+    # Full source material stays on this runner, never in the cache or artifact.
+    batch.write_text(json.dumps(items[:3]))
+    log(f"{len(items)} eligible · {max(0,len(items)-3)} waiting for a later batch · {len(saved['queue'])-len(items)} held for retry")
+    if errors:
+        log('Incomplete scan · '+', '.join(errors))
+        output('incomplete','yes')
+
+
+def edit(batch,replay):
+    saved=state()
+    held=saved['queue']
     if replay:
         items=[load_post('2133398629218210138')]
         require(items[0] and items[0]['kind']=='post','failed long post replay')
         log('Replay only · publishing disabled')
     else:
-        items=discover(held)
+        items=json.loads(batch.read_text())
     accepted=[]
     if items:
         subprocess.run(['bash','automation/start-model.sh'],check=True)
-    for item in items[:3]:
+    for item in items:
         pid=item['id']
         try:
             tr=write(item)
-        except ValueError as e:
+        except Exception as e:
             if replay:
                 raise
-            log('Review held '+link(pid)+' · '+(str(e) if type(e) is ValueError else 'invalid result'))
-            held[pid][1]=epoch+86400
-            continue
-        except Exception as e:
-            log('Editor error '+link(pid)+' · '+type(e).__name__)
-            errors.append('editor')
+            reason=str(e) if type(e) is ValueError else type(e).__name__
+            log('Review held '+link(pid)+' · '+reason)
+            # Rotate unsuccessful reviews behind untried items.
+            held[pid][1]=epoch+(86400 if isinstance(e,ValueError) else 3600)
+            if not isinstance(e,ValueError):
+                errors.append('editor')
             continue
         log('Verified '+item['kind']+' '+link(pid))
-        held.pop(pid,None)
+        # Keep the ID queued until a future scan sees it in the committed archive.
         accepted.append(({k:v for k,v in item.items() if k!='text'},tr))
-    if held!=old and not replay:
-        pending.write_text(json.dumps(held,sort_keys=True))
-        output('changed','yes')
+    if not replay and len(accepted)<len(items):
+        save(saved)
+        output('cooldown','yes')
     if accepted:
         proposals.write_text(json.dumps(accepted,ensure_ascii=False))
         output('ready','yes')
-    log(f'{len(accepted)} passed · {len(held)} held for retry')
+    log(f'{len(accepted)} passed review')
     if errors:
-        log('Incomplete scan · '+', '.join(errors))
         output('incomplete','yes')
     if replay:
         require(len(accepted)==1,'failed replay')
 
 
 if __name__=='__main__':
+    batch=Path(os.environ['RUNNER_TEMP'])/'editor-batch.json'
     try:
-        run(sys.argv[1:]==['--replay'])
+        if sys.argv[1:]==['--collect']:
+            collect_batch(batch)
+        elif sys.argv[1:] in (['--edit'],['--replay']):
+            edit(batch,sys.argv[1]=='--replay')
+        else:
+            sys.exit('Choose --collect, --edit or --replay')
     finally:
         if 'GITHUB_STEP_SUMMARY' in os.environ:
             with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:

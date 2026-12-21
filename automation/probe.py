@@ -1,12 +1,17 @@
-from x_index import *
 import json
-from sources import load_post
-rows=json.load(open('archive.json'))['articles']
-known={a[1] for a in rows}
-hidden={a[1] for a in rows if a[0] in {'rules-in-code','factory-checks','shared-room','quick-fixes','bot-briefing'}}
-errors=[]
-ids=discover_x([a for a in rows if a[1] not in hidden],print,errors)
-print('Discovery without archived examples', len(ids&hidden),'of',len(hidden),errors)
-for pid,it,err in parallel(load_post,ids-(known-hidden)):
-    if err or it:
-        print(pid,posted(pid).date(),err or (it['kind'],len(it['text']),pid in hidden))
+from pathlib import Path
+import check
+from unittest.mock import patch
+
+store = Path('archive.json')
+archive=json.loads(store.read_text())
+hidden={a[1] for a in archive['articles'] if a[0] in {'rules-in-code','factory-checks','shared-room','quick-fixes','bot-briefing'}}
+assert len(hidden)==5
+archive['articles']=[a for a in archive['articles'] if a[1] not in hidden]
+store.write_text(json.dumps(archive))
+held,checked={},{}
+items=check.discover(held,checked)
+found={i['id'] for i in items if i['kind']=='post'}
+print('Recovered standalone posts',len(hidden & found),'of',len(hidden), 'other leads',len(found-hidden),check.errors)
+assert hidden <= found and not check.errors
+assert not set(held)&set(checked)

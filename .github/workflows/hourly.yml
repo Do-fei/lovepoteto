@@ -1,7 +1,7 @@
 name: Hourly archive check
 on:
   schedule:
-    - cron: '17 * * * *'
+    - cron: '7 * * * *'
   workflow_dispatch:
     inputs:
       replay:
@@ -21,7 +21,7 @@ jobs:
     timeout-minutes: 48
     outputs:
       ready: ${{ steps.scan.outputs.ready }}
-      incomplete: ${{ steps.scan.outputs.incomplete }}
+      incomplete: ${{ steps.collect.outputs.incomplete || steps.scan.outputs.incomplete }}
       stale: ${{ steps.live.outputs.stale }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -38,14 +38,24 @@ jobs:
           path: .pending.json
           key: pending-v1-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: pending-v1-
-      - name: Inspect sources and review readings
-        id: scan
-        run: python3 -u automation/check.py ${{ inputs.replay && '--replay' || '' }}
-      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
-        if: steps.scan.outputs.changed == 'yes' && !inputs.replay
+      - name: Collect and verify sources
+        id: collect
+        if: ${{ !inputs.replay }}
+        run: python3 -u automation/check.py --collect
+      - name: Checkpoint IDs before starting the editor
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        if: ${{ !inputs.replay }}
         with:
           path: .pending.json
-          key: pending-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          key: pending-v1-${{ github.run_id }}-${{ github.run_attempt }}-collected
+      - name: Review readings
+        id: scan
+        run: python3 -u automation/check.py ${{ inputs.replay && '--replay' || '--edit' }}
+      - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
+        if: steps.scan.outputs.cooldown == 'yes' && !inputs.replay
+        with:
+          path: .pending.json
+          key: pending-v1-${{ github.run_id }}-${{ github.run_attempt }}-reviewed
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
         if: steps.scan.outputs.ready == 'yes'
         with:
