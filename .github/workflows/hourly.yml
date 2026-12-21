@@ -4,6 +4,10 @@ on:
     - cron: '7 * * * *'
   workflow_dispatch:
     inputs:
+      collect_only:
+        description: Refresh discovery and checkpoint candidates without writing or publishing
+        type: boolean
+        default: false
       replay:
         description: Test a known long post without publishing
         type: boolean
@@ -27,7 +31,7 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s automation
+      - run: python3 -m unittest discover -b -s automation
       - name: Check for unpublished changes
         if: ${{ !inputs.replay }}
         id: live
@@ -49,6 +53,7 @@ jobs:
           path: .pending.json
           key: pending-v1-${{ github.run_id }}-${{ github.run_attempt }}-collected
       - name: Review readings
+        if: ${{ !inputs.collect_only }}
         id: scan
         run: python3 -u automation/check.py ${{ inputs.replay && '--replay' || '--edit' }}
       - uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25
@@ -66,7 +71,7 @@ jobs:
           overwrite: true
   publish:
     needs: scan
-    if: needs.scan.outputs.ready == 'yes' || needs.scan.outputs.stale == 'yes'
+    if: ${{ !inputs.collect_only && (needs.scan.outputs.ready == 'yes' || needs.scan.outputs.stale == 'yes') }}
     permissions:
       contents: write
       actions: write

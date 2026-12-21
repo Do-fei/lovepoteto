@@ -79,7 +79,8 @@ def walk(host, path, cutoff, limit, found, note):
 def inspect(path, cutoff=X_SINCE):
     found = set()
     notes = []
-    for host in MIRRORS:
+    hosts = MIRRORS[1:]+MIRRORS[:1] if path.endswith('/rss') else MIRRORS
+    for host in hosts:
         try:
             if path.endswith('/rss'):
                 root = ET.fromstring(fetch('https://'+host+path))
@@ -97,6 +98,13 @@ def inspect(path, cutoff=X_SINCE):
     return found, False, notes
 
 
+def headlines(host):
+    page=Page('/poteto')
+    page.feed(fetch('https://'+host+'/poteto'))
+    require(page.main, 'empty timeline')
+    return page.ids
+
+
 def discover_x(articles, log, errors, cutoff=X_SINCE):
     ids = set()
     for path, result, error in parallel(lambda p: inspect(p,cutoff),
@@ -110,6 +118,13 @@ def discover_x(articles, log, errors, cutoff=X_SINCE):
             log('Incomplete coverage '+path)
             if path!='/poteto/rss':
                 errors.append(path)
+    # Additional hosts can cache different snapshots of the latest posts.
+    for host, leads, error in parallel(headlines,MIRRORS[1:]):
+        if error:
+            log(f'{host} extra snapshot unavailable')
+        else:
+            log(f'{host} · {len(leads-ids)} additional links')
+            ids.update(leads)
     ids={pid for pid in ids if cutoff<=posted(pid)<=NOW}
     expected={a[1] for a in articles if cutoff<=posted(a[1])<=NOW}
     missing=expected-ids

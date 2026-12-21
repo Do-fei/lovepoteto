@@ -12,5 +12,5 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
           persist-credentials: false
-      - run: python3 -m unittest discover -s automation
+      - run: python3 -m unittest discover -b -s automation
       - run: python3 -u automation/probe.py

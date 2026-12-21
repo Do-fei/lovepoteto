@@ -62,6 +62,7 @@ def parse_post(pid, tweet):
         require(title and len(body) >= 280 and body != article.get('preview_text'), 'incomplete article')
     else:
         body = tweet['text'].strip()
+        require(body, 'missing post text')
         if not tweet.get('is_note_tweet') and len(re.sub(r'https?://\S+', '', body)) <= 280:
             return None
         require(len(body) > 280 and not body.endswith(('…','...')), 'check long post for truncation')

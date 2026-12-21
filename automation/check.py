@@ -81,8 +81,11 @@ def discover(held, checked):
     def load(pid):
         return load_post(pid) if len(pid)==19 else load_video(pid,talks,record=records.get(pid))
     items=[]
+    verified_x=0
     for pid,item,error in parallel(load,ready):
         first=held.pop(pid,[epoch])[0]
+        if not error and len(pid)==19:
+            verified_x+=1
         if error:
             log('Retry '+link(pid)+' · '+error)
             held[pid]=[first,0]
@@ -93,11 +96,15 @@ def discover(held, checked):
         elif len(pid)==19:
             # Only cache a definitive negative, never failed or incomplete responses.
             checked[pid]=epoch+86400
+    attempted_x=sum(len(pid)==19 for pid in ready)
+    log(f'X body checks · {verified_x}/{attempted_x} successful · {len(checked)} recent exclusions cached')
+    if attempted_x and not verified_x:
+        errors.append('no X bodies verified')
     for pid in sorted(ids-ready):
         log('Awaiting another review '+link(pid))
-    # Break ties by publication date. A busy feed cannot starve older queued work.
+    # Break ties by publication date and reserve a slot for fresh work.
     items.sort(key=lambda item:item['date'],reverse=True)
-    return sorted(items,key=lambda item:held[item['id']][0])
+    return items[:1]+sorted(items[1:],key=lambda item:held[item['id']][0])
 
 
 def state():
@@ -143,7 +150,7 @@ def edit(batch,replay):
                 raise
             reason=str(e) if type(e) is ValueError else type(e).__name__
             log('Review held '+link(pid)+' · '+reason)
-            # Rotate unsuccessful reviews behind untried items.
+            # Defer failed reviews so the rest of the batch can proceed.
             held[pid][1]=epoch+(86400 if isinstance(e,ValueError) else 3600)
             if not isinstance(e,ValueError):
                 errors.append('editor')
