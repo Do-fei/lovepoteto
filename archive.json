@@ -221,6 +221,28 @@
       "post"
     ],
     [
+      "x-2120967515224609057",
+      "2120967515224609057",
+      "2026-11-13",
+      "“one of the best ways to get the most…”",
+      "使用Grok与连接器进行日历更新",
+      "Using Grok with Connectors for Calendar Updates",
+      null,
+      "Lauren建议利用Grok Bot的连接器分析消息数据，并根据事件详情更新日历。",
+      "Lauren suggests using Grok Bot's connectors to analyze message data and update calendars based on event details.",
+      "如果家庭成员在消息中提到一个即将举行的会议，Grok可以扫描文本内容并将该信息添加到用户的日历中。",
+      "If a family member messages about an upcoming meeting, Grok can scan the text and add it to the user’s calendar.",
+      "本篇由 AI 辅助整理。增加此功能是否需要修改客户预约数据的存储或访问方式？",
+      "AI-assisted reading. Would adding this feature require changes to how client booking data is stored or accessed?",
+      [
+        "消息上下文用于日历同步",
+        "Message Context for Calendar Sync",
+        "团队目前是否使用消息记录来实时触发日历更新？",
+        "Does your team currently use message logs to trigger calendar updates in real time?"
+      ],
+      "post"
+    ],
+    [
       "x-2119313621188849806",
       "2119313621188849806",
       "2026-11-08",
