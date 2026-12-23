@@ -419,6 +419,28 @@
       "post"
     ],
     [
+      "x-2115133011352240581",
+      "2115133011352240581",
+      "2026-10-28",
+      "“the Grok Bot team ships quality at an incredible…”",
+      "Grok Bot的品质速度",
+      "Grok Bot's Quality Velocity",
+      null,
+      "Lauren指出，Grok Bot团队通过设计支持智能体集成的代码，在高速下保持高质量发布。",
+      "Lauren notes that the Grok Bot team maintains high-quality releases at speed by designing code that supports agent integration.",
+      "工程师、设计师和产品经理每日提交数百个拉取请求（PR）来修复漏洞并提升用户体验。",
+      "Engineers, designers, and PMs submit hundreds of PRs daily to fix bugs and improve user experience.",
+      "本篇由 AI 辅助整理。你们目前如何在工作流程中平衡快速迭代与质量保证？",
+      "AI-assisted reading. How do you currently balance rapid iteration with quality assurance in your workflow?",
+      [
+        "PR数量影响",
+        "PR Volume Impact",
+        "你的团队是否也有类似大量小型、高频的PR，专注于稳定性和用户体验？",
+        "Does your team have a similar volume of small, frequent PRs focused on stability and UX?"
+      ],
+      "post"
+    ],
+    [
       "x-2115205951649423585",
       "2115205951649423585",
       "2026-10-28",
